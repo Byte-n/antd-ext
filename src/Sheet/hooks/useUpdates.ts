@@ -1,6 +1,5 @@
 import { useMemoizedFn } from 'ahooks';
 import type { AnyObject } from 'antd/es/_util/type';
-import { useMemo } from 'react';
 import { ColumnType, DataColumnType } from '../index';
 
 export interface GenerateRowValueOptions<RecordType = AnyObject> {

@@ -1,5 +1,5 @@
 import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
-import { InputNumber } from 'antd';
+import { DataCellComponentProps } from '@byte.n/antd-ext/Sheet/components/DataCell';
 import React, { useState } from 'react';
 
 interface Order {
@@ -21,7 +21,7 @@ const DefaultValueDemo = () => {
       // 新增行时，复制上一行的产品名
       generateRowValue: (opts) => opts.prevValue?.product || '',
     }),
-    Sheet.col(InputNumber<number>, {
+    Sheet.col(Sheet.InputNumber<number>, {
       title: '数量',
       dataIndex: 'quantity',
       width: 100,
@@ -31,7 +31,7 @@ const DefaultValueDemo = () => {
         min: 1,
       },
     }),
-    Sheet.col(InputNumber<number>, {
+    Sheet.col(Sheet.InputNumber<number>, {
       title: '单价',
       dataIndex: 'price',
       width: 100,
@@ -42,7 +42,7 @@ const DefaultValueDemo = () => {
         precision: 2,
       },
     }),
-    Sheet.col(Sheet.Text, {
+    Sheet.col(Sheet.Text as unknown as React.ComponentType<DataCellComponentProps<number>>, {
       title: '总价',
       dataIndex: 'total',
       width: 100,

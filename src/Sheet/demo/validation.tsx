@@ -1,5 +1,5 @@
 import Sheet, { ColumnType, SheetRef } from '@byte.n/antd-ext/Sheet';
-import { Button, InputNumber, message, Space } from 'antd';
+import { Button, message, Space } from 'antd';
 import React, { useRef, useState } from 'react';
 
 interface Employee {
@@ -29,7 +29,7 @@ const ValidationDemo = () => {
         message: '姓名为必填项，长度2-20个字符',
       },
     }),
-    Sheet.col(InputNumber<number>, {
+    Sheet.col(Sheet.InputNumber<number>, {
       title: '年龄',
       dataIndex: 'age',
       width: 100,
@@ -55,7 +55,7 @@ const ValidationDemo = () => {
         message: '请输入正确的邮箱格式',
       },
     }),
-    Sheet.col(InputNumber<number>, {
+    Sheet.col(Sheet.InputNumber<number>, {
       title: '薪资',
       dataIndex: 'salary',
       width: 120,

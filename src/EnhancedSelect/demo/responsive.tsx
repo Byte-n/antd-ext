@@ -71,9 +71,9 @@ const ResponsiveDemo: React.FC = () => {
       <Card title="说明" size="small">
         <ul>
           <li><Text strong>不设置 maxTagCount + 限制高度:</Text> 通过 CSS maxHeight 限制组件高度，超出部分会显示滚动条</li>
-          <li><Text strong>maxTagCount="responsive":</Text> 根据容器宽度自动调整显示的标签数量，超出部分显示省略号</li>
-          <li><Text strong>maxTagCount={3}:</Text> 最多显示 3 个标签，超出部分显示 "+N" 形式</li>
-          <li><Text strong>maxTagCount={5}:</Text> 最多显示 5 个标签，超出部分显示 "+N" 形式</li>
+          <li><Text strong>{'maxTagCount="responsive":'}</Text> 根据容器宽度自动调整显示的标签数量，超出部分显示省略号</li>
+          <li><Text strong>maxTagCount={3}:</Text> 最多显示 3 个标签，超出部分显示 {'"+N"'} 形式</li>
+          <li><Text strong>maxTagCount={5}:</Text> 最多显示 5 个标签，超出部分显示 {'"+N"'} 形式</li>
         </ul>
         <Text type="secondary">建议：选择多个选项后观察不同配置下的显示效果</Text>
       </Card>

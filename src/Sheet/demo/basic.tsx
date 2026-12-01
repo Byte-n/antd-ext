@@ -1,5 +1,4 @@
 import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
-import { InputNumber } from 'antd';
 import React, { useState } from 'react';
 
 interface User {
@@ -27,7 +26,7 @@ const BasicDemo = () => {
       width: 200,
       rule: { required: true, message: '请输入姓名' },
     }),
-    Sheet.col(InputNumber<number>, {
+    Sheet.col(Sheet.InputNumber, {
       title: '年龄',
       dataIndex: 'age',
       width: 150,

@@ -1,5 +1,5 @@
 import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
-import { InputNumber, Radio, Space } from 'antd';
+import { Radio, Space } from 'antd';
 import React, { useState } from 'react';
 
 interface Product {
@@ -23,18 +23,18 @@ const SizeAlignDemo = () => {
       width: 200,
       align: 'start', // 左对齐
     }),
-    Sheet.col(InputNumber<number>, {
+    Sheet.col(Sheet.InputNumber<number>, {
       title: '价格',
       dataIndex: 'price',
       width: 150,
       align: 'end', // 右对齐（适合数字）
       componentProps: {
         precision: 2,
-        formatter: (value: string) => `¥ ${value}`,
-        parser: (value: string) => value?.replace(/¥\s?/g, '') as any,
+        formatter: (value) => `¥ ${value}`,
+        parser: (value) => value?.replace(/¥\s?/g, '') as any,
       },
     }),
-    Sheet.col(InputNumber<number>, {
+    Sheet.col(Sheet.InputNumber<number>, {
       title: '库存',
       dataIndex: 'stock',
       width: 120,

@@ -1,7 +1,7 @@
 import { extractInnerLayoutClasses } from '@byte.n/antd-ext/Sheet/utils/extractInnerLayoutClasses';
 import type { Rule } from '@rc-component/async-validator/es';
 import { useClickAway, useMemoizedFn, useMount } from 'ahooks';
-import { GetProp, GetRef, Table, TableProps, ThemeConfig } from 'antd';
+import { GetProp, GetRef, Table, TableProps } from 'antd';
 import { getStatusClassNames } from 'antd/es/_util/statusUtils';
 import type { AnyObject } from 'antd/es/_util/type';
 import ConfigProvider, { ConfigContext } from 'antd/es/config-provider';

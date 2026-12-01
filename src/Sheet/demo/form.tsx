@@ -1,5 +1,5 @@
 import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
-import { Button, Form, InputNumber, message } from 'antd';
+import { Button, Form, message } from 'antd';
 import React from 'react';
 
 interface User {
