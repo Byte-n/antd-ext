@@ -58,6 +58,7 @@
     "@ant-design/cssinjs": "^1.23.0",
     "@rc-component/async-validator": "^5.0.4",
     "ahooks": "^3.9.6",
+    "async-modal-render": "^0.1.5",
     "classnames": "^2.5.1"
   },
   "devDependencies": {

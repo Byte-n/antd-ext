@@ -3,9 +3,9 @@ import { App, Button, ConfigProvider, Flex, Input, InputProps, Modal, Space, Tag
 import { SizeType } from 'antd/es/config-provider/SizeContext';
 import { useLocale } from 'antd/es/locale';
 import usePrevious from 'antd/es/typography/hooks/usePrevious';
+import { useAsyncModalRender } from 'async-modal-render';
 import classNames from 'classnames';
 import React, { ClipboardEventHandler, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import useRenderModal from '../hooks/useRenderModal';
 import { zhCN } from './locale';
 import useStyle from './style';
 
@@ -50,7 +50,7 @@ function TagsInput<T extends 'text' | 'numeric' = 'text'>(props: TagsInputProps<
     size,
   } = props;
 
-  const { renderModal, holder } = useRenderModal();
+  const { render, holder } = useAsyncModalRender({ animation: true });
 
   const configContext = useContext(ConfigProvider.ConfigContext);
   const prefixCls = configContext.getPrefixCls('tags-input', customizePrefixCls);
@@ -201,13 +201,17 @@ function TagsInput<T extends 'text' | 'numeric' = 'text'>(props: TagsInputProps<
   }, [inputTooltipTitle]);
 
   const showEditModal = useCallback(() => {
-    renderModal(BatchInputModal<T>, {
-      onFinished: updateTags,
-      defaultValue: realValue,
-      maxCount,
-      size,
-      type,
-    });
+    render(
+      BatchInputModal<T>,
+      {
+        onFinished: updateTags,
+        defaultValue: realValue,
+        maxCount,
+        size,
+        type,
+      },
+      { openField: 'open' },
+    );
   }, [updateTags, realValue, maxCount, type]);
   return (
     <Flex
@@ -292,10 +296,11 @@ function BatchInputModal<T extends 'text' | 'numeric' = 'text'>(props: {
   maxCount?: number; // 最大Tag数量
   type?: T; // 输入类型
   size?: SizeType;
+  open?: boolean; // 控制弹窗显隐，由 async-modal-render 的 openField 接管
   onOk?: VoidFunction;
 }) {
   const [locale] = useLocale('TagsInput', zhCN);
-  const { onOk, onFinished, maxCount = 200, type = 'text' as T, size } = props;
+  const { onOk, onFinished, maxCount = 200, type = 'text' as T, size, open = true } = props;
   const { message } = App.useApp();
   const [error, setError] = useState<string | null>();
   const [data, setData] = useState<TagType<T>[]>([]);
@@ -397,7 +402,7 @@ function BatchInputModal<T extends 'text' | 'numeric' = 'text'>(props: {
   return (
     <Modal
       title={dynamicPlaceholder}
-      open={true}
+      open={open}
       footer={null}
       maskClosable
       onCancel={handleConfirm.bind(null, false)}

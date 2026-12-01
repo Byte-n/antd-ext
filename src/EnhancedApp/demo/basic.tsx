@@ -9,21 +9,26 @@ export default () => (
 );
 
 function App() {
-  const { renderModal, message } = EnhancedApp.useApp();
+  const { render, message } = EnhancedApp.useApp();
   const [userInfo, setUserInfo] = useState({ name: '', email: '' });
 
   const handleUpdateInfo = async () => {
     try {
-      // 使用 renderModal 动态渲染更新模态框，并等待返回结果
-      const result = await renderModal(UpdateModal, {
-        userInfo,
-        onOk: (updatedInfo) => {
-          console.log(`updatedInfo:`, updatedInfo);
+      // 使用 render 动态渲染更新模态框，并等待返回结果
+      const result = await render(
+        UpdateModal,
+        {
+          userInfo,
+          onOk: (updatedInfo) => {
+            console.log(`updatedInfo:`, updatedInfo);
+          },
+          onCancel: () => {
+            console.log('cancel');
+          },
         },
-        onCancel: () => {
-          console.log('cancel');
-        },
-      });
+        // 开启弹窗显隐生命周期，保留组件的进场/退场动画
+        { openField: 'open', persistent: 'aa' },
+      );
       // 处理模态框关闭时返回的数据
       if (result) {
         setUserInfo(result);
@@ -54,12 +59,13 @@ interface UserInfo {
 }
 
 interface UpdateModalProps {
+  open?: boolean;
   userInfo: UserInfo;
   onOk?: (info: UserInfo | null) => void;
   onCancel?: VoidFunction;
 }
 
-function UpdateModal({ userInfo, onOk, onCancel }: UpdateModalProps) {
+function UpdateModal({ open = true, userInfo, onOk, onCancel }: UpdateModalProps) {
   const [name, setName] = useState(userInfo.name);
   const [email, setEmail] = useState(userInfo.email);
   const { message } = EnhancedApp.useApp();
@@ -81,7 +87,7 @@ function UpdateModal({ userInfo, onOk, onCancel }: UpdateModalProps) {
   };
 
   return (
-    <Modal title="更新用户信息" open onOk={handleOk} onCancel={handleCancel}>
+    <Modal title="更新用户信息" open={open} onOk={handleOk} onCancel={handleCancel} destroyOnClose={false}>
       <Space orientation="vertical" style={{ width: '100%' }}>
         <div>
           <div>姓名:</div>
