@@ -11,7 +11,8 @@ export interface ComponentToken {}
 export interface SheetToken extends FullToken<'Sheet'> {}
 
 const createStyle: GenerateStyle<SheetToken> = (token: FullToken<'Sheet'>) => {
-  const { componentCls, colorErrorBgHover, colorSuccessBgHover, colorWarningBgHover, colorErrorBgActive } = token;
+  const { componentCls, antCls, colorErrorBgHover, colorSuccessBgHover, colorWarningBgHover, colorErrorBgActive } =
+    token;
   return {
     // 单元格框架由 Sheet 负责：td 不承担 padding，内容槽统一布局。
     [componentCls]: {
@@ -35,6 +36,17 @@ const createStyle: GenerateStyle<SheetToken> = (token: FullToken<'Sheet'>) => {
       minWidth: 0,
       overflow: 'hidden',
       ...genAlignStyle(componentCls),
+
+      // 单元格激活态已表达焦点，内联控件的 borderless 焦点描边是重复的，统一去掉。
+      [`& :is(
+        ${antCls}-select-borderless,
+        ${antCls}-input-borderless,
+        ${antCls}-input-number-borderless,
+        ${antCls}-picker-borderless,
+        ${antCls}-mentions-borderless
+      ):is(:focus-visible, :has(:focus-visible))`]: {
+        outline: 'none !important',
+      },
     },
 
     // 根据 Sheet 尺寸调整内容槽内边距。
