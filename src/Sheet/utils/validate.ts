@@ -32,8 +32,18 @@ export async function validateData<RecordType extends AnyObject = AnyObject>(
   }
 
   const errors: ValidateInfo[] = [];
+  const ruleKeys = Object.keys(descriptor);
+  const hasValue = (v: unknown) => v !== undefined && v !== null && v !== '';
+
   for (let rowIndex = 0; rowIndex < newValue.length; rowIndex++) {
     const row = newValue[rowIndex];
+    // 整行没有任何已填写的数据（如刚插入、还没有输入内容的空行）时不参与校验。
+    // 一旦该行填写了任意一个规则列，就按规则列完整校验：
+    // 未填写的必填字段同样会报错，而不是只校验已填写的那一列。
+    const touched = ruleKeys.some((k) => hasValue(row[k]));
+    if (!touched) {
+      continue;
+    }
     for (const [k, v] of Object.entries(descriptor)) {
       try {
         await new Schema({ [k]: v.rule }).validate(row, { suppressWarning: true, suppressValidatorError: true });
