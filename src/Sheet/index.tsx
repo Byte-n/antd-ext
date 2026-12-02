@@ -17,6 +17,7 @@ import OperatorColumn from './components/OperatorColumn';
 import type { GenerateRowValueOptions } from './hooks/useUpdates';
 import { useUpdates } from './hooks/useUpdates';
 import useStyle from './style';
+import { getCaretOffsetByPoint, getTextControl } from './utils/caret';
 import { validateData } from './utils/validate';
 import * as Weigets from './weiget';
 
@@ -233,18 +234,23 @@ function InternalSheet<RecordType extends AnyObject>(
               : undefined;
             return {
               className: cns,
-              onClick: (e) => {
-                // e.detail 为原生点击计数，值为 2 表示本次是双击手势的第二次点击。
-                // 双击进入编辑时，浏览器会选中光标附近的单词，这里将选区折叠为光标，避免误选中文本。
-                const target = e.target as HTMLInputElement;
-                if (e.detail === 2 && typeof target.selectionStart === 'number') {
-                  target.selectionStart = target.selectionEnd;
-                }
-              },
-              onMouseDown: () => {
+              onMouseDown: (e) => {
                 const newCellClickCount: typeof cellClickCount = [columnIndex, rowIndex, edited ? clickCount + 1 : 1];
+                // 双击进入编辑的第二次按下：浏览器默认会选中光标附近的单词。
+                // 在默认行为执行前 preventDefault 阻止选词，再手动聚焦并定位光标，避免“先选中再取消”的闪烁。
+                const textControl = getTextControl(e.target);
+                if (textControl && edited && clickCount === 1 && e.detail >= 2) {
+                  e.preventDefault();
+                  textControl.focus();
+                  const offset = getCaretOffsetByPoint(textControl, e.clientX);
+                  try {
+                    textControl.setSelectionRange(offset, offset);
+                  } catch {
+                    // 部分 input 类型（如 number）不支持选区
+                  }
+                }
                 setCellClickCount(newCellClickCount);
-              }
+              },
             };
           }
           return {
