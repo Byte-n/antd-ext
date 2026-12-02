@@ -61,7 +61,9 @@ Sheet 是受控可编辑表格：
 
 ### 透传 Table 属性
 
-Sheet 将未占用的 `TableProps` 透传给底层 Table，例如 `scroll`、`pagination`、`onRow`、`loading`、`locale`。
+Sheet 将未占用的 `TableProps` 透传给底层 Table，例如 `scroll`、`pagination`、`rowClassName`、`loading`、`locale`。
+
+> `onRow` 不开放：行级点击会与单元格的选中/编辑交互冲突。需要响应单元格点击时，请用数据列的 `render` 或 `type: 'render'` 列渲染自定义内容，并在内容上绑定点击事件。
 
 <code src="./demo/table-props.tsx"></code>
 
@@ -134,7 +136,7 @@ Sheet 将未占用的 `TableProps` 透传给底层 Table，例如 `scroll`、`pa
 | prefixCls                               | 自定义前缀                                            | `string`                                          | -      |
 | ref                                     | 表格引用，支持 `insertRow` / `deleteRow` / `validate` | `SheetRef`                                        | -      |
 
-> 除上表参数外，Sheet 支持透传 antd `TableProps`（已排除 `columns`、`dataSource`、`rowKey`、`size`、`className`、`style`、`classNames`、`styles`、`prefixCls`、`onChange`）。
+> 除上表参数外，Sheet 支持透传 antd `TableProps`（已排除 `columns`、`dataSource`、`rowKey`、`size`、`className`、`style`、`classNames`、`styles`、`prefixCls`、`onChange`、`onRow`）。
 
 ### 列类型
 

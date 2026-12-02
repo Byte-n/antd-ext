@@ -15,11 +15,7 @@ const STATUS_COLOR: Record<Order['status'], string> = {
   closed: 'default',
 };
 
-function StatusCell({ value }: { value?: Order['status'] }) {
-  return value ? <Tag color={STATUS_COLOR[value]}>{value}</Tag> : null;
-}
-
-/** 演示透传 antd Table 的 scroll、pagination、onRow、rowClassName 等属性。 */
+/** 演示透传 antd Table 的 scroll、pagination、rowClassName 等属性；单元格点击通过 render 列处理。 */
 const TablePropsDemo = () => {
   const [data, setData] = useState<Order[]>(
     Array.from({ length: 20 }, (_, index) => ({
@@ -46,9 +42,14 @@ const TablePropsDemo = () => {
     },
     {
       title: '状态',
-      dataIndex: 'status',
-      width: 100,
-      render: ({ value }) => <StatusCell value={value} />,
+      type: 'render',
+      key: 'status',
+      width: 120,
+      render: ({ record }) => (
+        <Tag color={STATUS_COLOR[record.status]} style={{ cursor: 'pointer' }} onClick={() => setActiveId(record.id)}>
+          {record.status}
+        </Tag>
+      ),
     },
   ];
 
@@ -64,12 +65,8 @@ const TablePropsDemo = () => {
         pagination={{ pageSize: 8 }}
         scroll={{ y: 240 }}
         rowClassName={(record) => (record.id === activeId ? 'ant-table-row-selected' : '')}
-        onRow={(record) => ({
-          style: { cursor: 'pointer' },
-          onClick: () => setActiveId(record.id),
-        })}
       />
-      <Typography.Paragraph style={{ marginTop: 16 }}>当前选中行：{activeId ?? '无'}</Typography.Paragraph>
+      <Typography.Paragraph style={{ marginTop: 16 }}>当前点击行：{activeId ?? '无'}</Typography.Paragraph>
     </div>
   );
 };

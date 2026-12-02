@@ -121,6 +121,9 @@ function InternalSheet<RecordType extends AnyObject>(
     ...tableProps
   } = props;
 
+  // onRow 的行点击会与单元格选中/编辑交互冲突；业务侧请在 render 列内渲染并绑定点击。
+  delete (tableProps as Record<string, unknown>).onRow;
+
   const value = valueProp ?? [];
 
   const [cellStatus, setCellStatus] = useState<Record<number, Record<number, string>>>(

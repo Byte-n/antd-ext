@@ -92,6 +92,9 @@ export type ColumnType<RecordType extends AnyObject> =
 
 /**
  * 透传给底层 antd Table 的属性。
+ *
+ * `onRow` 会与单元格的选中/编辑交互冲突，因此不开放；行内点击请通过数据列或
+ * `type: 'render'` 列自行渲染内容并绑定事件。
  */
 export type SheetTableProps<RecordType extends AnyObject> = Omit<
   TableProps<RecordType>,
@@ -105,6 +108,7 @@ export type SheetTableProps<RecordType extends AnyObject> = Omit<
   | 'styles'
   | 'prefixCls'
   | 'onChange'
+  | 'onRow'
   | 'ref'
 >;
 
