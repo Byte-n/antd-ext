@@ -12,6 +12,25 @@
     "url": "https://github.com/Byte-n/antd-ext"
   },
   "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./Sheet": {
+      "types": "./dist/Sheet/index.d.ts",
+      "import": "./dist/Sheet/index.js",
+      "default": "./dist/Sheet/index.js"
+    },
+    "./EnhancedApp": {
+      "types": "./dist/EnhancedApp/index.d.ts",
+      "import": "./dist/EnhancedApp/index.js",
+      "default": "./dist/EnhancedApp/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
