@@ -78,9 +78,10 @@ function DataCell<RecordType extends AnyObject = AnyObject>(props: DataCellProps
   }
   return (
     <Tooltip
+      rootClassName={`${prefixCls}-tip ${prefixCls}-tip-error`}
+      {...(typeof validateTooltip === 'object' ? validateTooltip : {})}
       open={edited && Boolean(errorMessage)}
       title={errorMessage}
-      rootClassName={`${prefixCls}-tip ${prefixCls}-tip-error`}
     >
       {content}
     </Tooltip>

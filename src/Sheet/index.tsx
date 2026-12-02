@@ -289,7 +289,7 @@ function InternalSheet<RecordType extends AnyObject>(
         },
         render: (_: any, record: RecordType, rowIndex: number) => {
           if (isDataCell) {
-            const { edited, errorMessage } = computeStatus(rowIndex, dataIndex as any);
+            const { edited, errorMessage } = computeStatus(rowIndex, columnIndex);
             return (
               <Cell<RecordType>
                 componentProps={componentProps}
