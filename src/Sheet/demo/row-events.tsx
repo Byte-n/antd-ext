@@ -23,16 +23,18 @@ const RowEventsDemo = () => {
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const columns: ColumnType<Product>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '产品名称',
       dataIndex: 'name',
       width: 200,
-    }),
-    Sheet.col(Sheet.InputNumber<number>, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '价格',
       dataIndex: 'price',
       width: 150,
-    }),
+      render: ({ value, onChange }) => <Sheet.InputNumber<number> value={value} onChange={onChange} />,
+    },
   ];
 
   // 同一行连续输入时按行防抖，停止输入 500ms 后只提交这一行

@@ -14,9 +14,7 @@ export interface GenerateRowValueOptions<RecordType extends AnyObject = AnyObjec
 }
 
 /**
- * 数据单元格的受控取值契约。
- *
- * Sheet 负责单元格框架与行数据，组件只负责值输入。
+ * Sheet.* 控件的受控取值契约。
  */
 export interface SheetDataCellProps<Value = any> {
   value?: Value;
@@ -24,14 +22,38 @@ export interface SheetDataCellProps<Value = any> {
 }
 
 /**
- * 单元格上下文：行数据、行索引与单元格状态。
+ * 单元格上下文：行数据、行索引与选中/校验状态。
  */
 export interface SheetCellContextValue<RecordType extends AnyObject = AnyObject> {
   record: RecordType;
   rowIndex: number;
   active: boolean;
+  /** 仅 Sheet 的校验错误，保存状态由调用方自行持有 */
   error?: string;
-  pending?: boolean;
+}
+
+/** 数据列 render 参数：受控值与单元格上下文。 */
+export interface SheetDataCellRenderArgs<RecordType extends AnyObject, Value>
+  extends SheetCellContextValue<RecordType> {
+  value: Value | undefined;
+  onChange: (value: Value | undefined) => void;
+}
+
+/** 展示/动作列 render 参数。 */
+export interface SheetRenderCellArgs<RecordType extends AnyObject> {
+  record: RecordType;
+  rowIndex: number;
+}
+
+export interface SheetOperatorActions<RecordType extends AnyObject> {
+  insertRow: (prevIndex: number | null, value?: Partial<RecordType>) => void;
+  deleteRow: (index: number) => void;
+  updateCell: (index: number, data: Partial<RecordType>) => void;
+}
+
+/** 操作列 render 参数。 */
+export interface SheetOperatorCellRenderArgs<RecordType extends AnyObject> extends SheetRenderCellArgs<RecordType> {
+  actions: SheetOperatorActions<RecordType>;
 }
 
 export interface ColumnBase {
@@ -42,16 +64,11 @@ export interface ColumnBase {
   align?: Align | [Align, Align];
 }
 
-export interface DataColumnType<
-  RecordType extends AnyObject,
-  K extends keyof RecordType,
-  Props extends SheetDataCellProps<RecordType[K]> = any,
-> extends ColumnBase {
+export interface DataColumnType<RecordType extends AnyObject, K extends keyof RecordType> extends ColumnBase {
   type?: 'data';
   key?: string;
   dataIndex: K;
-  Component?: React.ComponentType<Props>;
-  componentProps?: Omit<Props, keyof SheetDataCellProps<RecordType[K]>>;
+  render?: (args: SheetDataCellRenderArgs<RecordType, RecordType[K]>) => React.ReactNode;
   generateRowValue?: (opts: GenerateRowValueOptions<RecordType>, value: RecordType[]) => RecordType[K] | undefined;
   rule?: Rule;
 }
@@ -59,19 +76,13 @@ export interface DataColumnType<
 export interface RenderColumnType<RecordType extends AnyObject> extends ColumnBase {
   type: 'render';
   key: string;
-  render: (record: RecordType, rowIndex: number) => React.ReactNode;
-}
-
-export interface SheetOperatorActions<RecordType extends AnyObject> {
-  insertRow: (prevIndex: number | null, value?: Partial<RecordType>) => void;
-  deleteRow: (index: number) => void;
-  updateCell: (index: number, data: Partial<RecordType>) => void;
+  render: (args: SheetRenderCellArgs<RecordType>) => React.ReactNode;
 }
 
 export interface OperatorColumnType<RecordType extends AnyObject> extends ColumnBase {
   type: 'operator';
   key: string;
-  render?: (record: RecordType, rowIndex: number, actions: SheetOperatorActions<RecordType>) => React.ReactNode;
+  render?: (args: SheetOperatorCellRenderArgs<RecordType>) => React.ReactNode;
 }
 
 export type ColumnType<RecordType extends AnyObject> =
@@ -117,7 +128,6 @@ export interface SheetOwnProps<RecordType extends AnyObject> {
   classNames?: TableProps['classNames'];
   styles?: TableProps['styles'];
   renderEmpty?: (props: { insertRow: () => void }) => React.ReactNode;
-  cellState?: (record: RecordType, columnKey: string) => { pending?: boolean; error?: string } | undefined;
   validateTooltip?: boolean | Omit<TooltipProps, 'open' | 'title'>;
 }
 

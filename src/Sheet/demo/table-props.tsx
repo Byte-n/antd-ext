@@ -32,21 +32,23 @@ const TablePropsDemo = () => {
   const [activeId, setActiveId] = useState<string>();
 
   const columns: ColumnType<Order>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '名称',
       dataIndex: 'name',
       width: 180,
-    }),
-    Sheet.col(Sheet.InputNumber, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '金额',
       dataIndex: 'amount',
       width: 120,
-    }),
+      render: ({ value, onChange }) => <Sheet.InputNumber value={value} onChange={onChange} />,
+    },
     {
       title: '状态',
       dataIndex: 'status',
       width: 100,
-      Component: StatusCell,
+      render: ({ value }) => <StatusCell value={value} />,
     },
   ];
 

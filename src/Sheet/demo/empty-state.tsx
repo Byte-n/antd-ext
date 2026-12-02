@@ -14,17 +14,19 @@ const EmptyStateDemo = () => {
   const [data, setData] = useState<Todo[]>([]);
 
   const columns: ColumnType<Todo>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '待办事项',
       dataIndex: 'title',
       width: 300,
-    }),
-    Sheet.col(Sheet.CheckBox, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '完成',
       dataIndex: 'done',
       width: 80,
       align: 'center',
-    }),
+      render: ({ value, onChange }) => <Sheet.CheckBox value={value} onChange={onChange} />,
+    },
   ];
 
   // 自定义空状态

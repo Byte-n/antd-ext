@@ -66,10 +66,6 @@ const createStyle: GenerateStyle<SheetToken> = (token: FullToken<'Sheet'>) => {
     [`${componentCls}-cell-content-error`]: {
       background: colorErrorBgHover,
     },
-    [`${componentCls}-cell-content-pending`]: {
-      opacity: 0.6,
-    },
-
     ...genTooltipStyle(token),
   };
 };

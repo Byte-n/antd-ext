@@ -1,19 +1,22 @@
-import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
-import {
-  AutoComplete,
-  Cascader,
-  ColorPicker,
-  Divider,
-  Mentions,
-  Rate,
-  TimePicker,
-  TreeSelect,
-  Typography,
-} from 'antd';
+import Sheet, { type ColumnType, type DataColumnType } from '@byte.n/antd-ext/Sheet';
+import { AutoComplete, Cascader, ColorPicker, Divider, Mentions, Rate, TimePicker, TreeSelect, Typography } from 'antd';
+import type { AnyObject } from 'antd/es/_util/type';
 import type { Color } from 'antd/es/color-picker';
 import React, { useState } from 'react';
 
 const { Title } = Typography;
+
+// 演示辅助：把 antd 控件包装成数据列的 render，仍由 Sheet 传入 value/onChange。
+function cell<Row extends AnyObject, K extends keyof Row>(
+  Component: React.ComponentType<any>,
+  options: Omit<DataColumnType<Row, K>, 'render'> & { componentProps?: Record<string, unknown> },
+): DataColumnType<Row, K> {
+  const { componentProps, ...column } = options;
+  return {
+    ...column,
+    render: ({ value, onChange }) => <Component {...componentProps} value={value} onChange={onChange} />,
+  };
+}
 
 // 文本输入类组件
 interface TextInputData {
@@ -130,11 +133,8 @@ const AllInputsDemo = () => {
       title: '只读',
       dataIndex: 'input',
       width: 200,
-      componentProps: {
-        placeholder: '请输入',
-      },
     },
-    Sheet.col(Sheet.Input, {
+    cell(Sheet.Input, {
       title: 'Input 输入框',
       dataIndex: 'input',
       width: 200,
@@ -142,7 +142,7 @@ const AllInputsDemo = () => {
         placeholder: '请输入',
       },
     }),
-    Sheet.col(Sheet.InputNumber<number>, {
+    cell(Sheet.InputNumber<number>, {
       title: 'InputNumber 数字输入框',
       dataIndex: 'inputNumber',
       width: 200,
@@ -152,7 +152,7 @@ const AllInputsDemo = () => {
         placeholder: '请输入数字',
       },
     }),
-    Sheet.col(AutoComplete, {
+    cell(AutoComplete, {
       title: 'AutoComplete 自动完成',
       dataIndex: 'autoComplete',
       width: 200,
@@ -161,11 +161,10 @@ const AllInputsDemo = () => {
         placeholder: '请输入姓名',
       },
     }),
-    {
+    cell(Mentions, {
       title: 'Mentions 提及',
       dataIndex: 'mentions',
       width: 200,
-      Component: Mentions as unknown as React.ComponentType<any>,
       componentProps: {
         options: [
           { value: '张三', label: '张三' },
@@ -174,11 +173,11 @@ const AllInputsDemo = () => {
         ],
         placeholder: '输入 @ 提及',
       },
-    },
+    }),
   ];
   // 选择类列
   const selectColumns: ColumnType<SelectData>[] = [
-    Sheet.col(Sheet.Select<string>, {
+    cell(Sheet.Select<string>, {
       title: 'Select 选择器',
       dataIndex: 'select',
       width: 200,
@@ -191,7 +190,7 @@ const AllInputsDemo = () => {
         placeholder: '请选择',
       },
     }),
-    Sheet.col(Cascader<any>, {
+    cell(Cascader<any>, {
       title: 'Cascader 级联选择',
       dataIndex: 'cascader',
       width: 250,
@@ -229,7 +228,7 @@ const AllInputsDemo = () => {
         placeholder: '请选择地区',
       },
     }),
-    Sheet.col(TreeSelect<string>, {
+    cell(TreeSelect<string>, {
       title: 'TreeSelect 树选择',
       dataIndex: 'treeSelect',
       width: 200,
@@ -259,7 +258,7 @@ const AllInputsDemo = () => {
 
   // 日期时间类列
   const dateTimeColumns: ColumnType<DateTimeData>[] = [
-    Sheet.col(Sheet.DatePicker, {
+    cell(Sheet.DatePicker, {
       title: 'DatePicker 日期选择框',
       dataIndex: 'datePicker',
       width: 250,
@@ -267,7 +266,7 @@ const AllInputsDemo = () => {
         placeholder: '请选择日期',
       },
     }),
-    Sheet.col(TimePicker as any, {
+    cell(TimePicker as any, {
       title: 'TimePicker 时间选择框',
       dataIndex: 'timePicker',
       width: 250,
@@ -279,30 +278,29 @@ const AllInputsDemo = () => {
 
   // 布尔类列
   const booleanColumns: ColumnType<BooleanData>[] = [
-    Sheet.col(Sheet.CheckBox, {
+    cell(Sheet.CheckBox, {
       title: 'Checkbox 多选框',
       dataIndex: 'checkbox',
       width: 150,
       align: 'center',
     }),
-    Sheet.col(Sheet.Switch, {
+    cell(Sheet.Switch, {
       title: 'Switch 开关',
       dataIndex: 'switch',
       width: 150,
       align: ['center', 'center'],
     }),
-    {
+    cell(Rate, {
       title: 'Rate 评分',
       dataIndex: 'rate',
       width: 200,
       align: 'center',
-      Component: Rate as unknown as React.ComponentType<any>,
-    },
+    }),
   ];
 
   // 选项组类列
   const optionGroupColumns: ColumnType<OptionGroupData>[] = [
-    Sheet.col(Sheet.CheckBox.Group<string>, {
+    cell(Sheet.CheckBox.Group<string>, {
       title: 'Checkbox.Group 多选组',
       dataIndex: 'checkboxGroup',
       width: 300,
@@ -314,7 +312,7 @@ const AllInputsDemo = () => {
         ],
       },
     }),
-    Sheet.col(Sheet.Radio.Group<string>, {
+    cell(Sheet.Radio.Group<string>, {
       title: 'Radio.Group 单选组',
       dataIndex: 'radioGroup',
       width: 200,
@@ -326,7 +324,7 @@ const AllInputsDemo = () => {
         ],
       },
     }),
-    Sheet.col(Sheet.Radio.Group<string>, {
+    cell(Sheet.Radio.Group<string>, {
       title: 'Radio.Group 按钮样式',
       dataIndex: 'radio',
       width: 250,
@@ -344,7 +342,7 @@ const AllInputsDemo = () => {
 
   // 特殊类列
   const specialColumns: ColumnType<SpecialData>[] = [
-    Sheet.col(ColorPicker as any, {
+    cell(ColorPicker as any, {
       title: 'ColorPicker 颜色选择器',
       dataIndex: 'colorPicker',
       width: 250,
@@ -352,7 +350,7 @@ const AllInputsDemo = () => {
         showText: true,
       },
     }),
-    Sheet.col(Sheet.Slider<number>, {
+    cell(Sheet.Slider<number>, {
       title: 'Slider 滑动输入条',
       dataIndex: 'slider',
       width: 250,

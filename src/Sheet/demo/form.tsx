@@ -13,28 +13,29 @@ const FormDemo = () => {
   const [form] = Form.useForm();
 
   const columns: ColumnType<User>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '姓名',
       dataIndex: 'name',
       width: 150,
       rule: { required: true, message: '请输入姓名' },
-    }),
-    Sheet.col(Sheet.InputNumber<number>, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '年龄',
       dataIndex: 'age',
       width: 100,
       rule: { required: true, type: 'number', min: 1, max: 150, message: '年龄必须在1-150之间' },
-      componentProps: {
-        min: 1,
-        max: 150,
-      },
-    }),
-    Sheet.col(Sheet.Input, {
+      render: ({ value, onChange }) => (
+        <Sheet.InputNumber<number> value={value} onChange={onChange} min={1} max={150} />
+      ),
+    },
+    {
       title: '邮箱',
       dataIndex: 'email',
       width: 200,
       rule: { required: true, type: 'email', message: '请输入正确的邮箱格式' },
-    }),
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
   ];
 
   const onFinish = (values: any) => {

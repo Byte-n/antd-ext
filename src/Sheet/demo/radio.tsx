@@ -1,4 +1,4 @@
-import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
+import Sheet, { type ColumnType } from '@byte.n/antd-ext/Sheet';
 import React, { useState } from 'react';
 
 interface Survey {
@@ -15,38 +15,47 @@ const RadioDemo = () => {
   ]);
 
   const columns: ColumnType<Survey>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '问题',
       dataIndex: 'question',
       width: 250,
-    }),
-    Sheet.col(Sheet.Radio.Group<string>, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '回答',
       dataIndex: 'answer',
       width: 150,
       align: 'center',
-      componentProps: {
-        options: [
-          { label: '是', value: 'yes' },
-          { label: '否', value: 'no' },
-        ],
-      },
-    }),
-    Sheet.col(Sheet.Radio.Group<'low' | 'medium' | 'high'>, {
+      render: ({ value, onChange }) => (
+        <Sheet.Radio.Group<string>
+          value={value}
+          onChange={onChange}
+          options={[
+            { label: '是', value: 'yes' },
+            { label: '否', value: 'no' },
+          ]}
+        />
+      ),
+    },
+    {
       title: '优先级',
       dataIndex: 'priority',
       width: 200,
       align: 'center',
-      componentProps: {
-        optionType: 'button',
-        buttonStyle: 'solid',
-        options: [
-          { label: '低', value: 'low' },
-          { label: '中', value: 'medium' },
-          { label: '高', value: 'high' },
-        ],
-      },
-    }),
+      render: ({ value, onChange }) => (
+        <Sheet.Radio.Group<'low' | 'medium' | 'high'>
+          value={value}
+          onChange={onChange}
+          optionType="button"
+          buttonStyle="solid"
+          options={[
+            { label: '低', value: 'low' },
+            { label: '中', value: 'medium' },
+            { label: '高', value: 'high' },
+          ]}
+        />
+      ),
+    },
   ];
 
   return (

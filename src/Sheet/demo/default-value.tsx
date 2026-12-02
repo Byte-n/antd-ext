@@ -1,4 +1,4 @@
-import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
+import Sheet, { type ColumnType } from '@byte.n/antd-ext/Sheet';
 import React, { useState } from 'react';
 
 interface Order {
@@ -13,35 +13,33 @@ const DefaultValueDemo = () => {
   const [data, setData] = useState<Order[]>([{ id: '1', product: '苹果', quantity: 10, price: 5, total: 50 }]);
 
   const columns: ColumnType<Order>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '产品',
       dataIndex: 'product',
       width: 150,
       // 新增行时，复制上一行的产品名
       generateRowValue: (opts) => opts.prevValue?.product || '',
-    }),
-    Sheet.col(Sheet.InputNumber<number>, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '数量',
       dataIndex: 'quantity',
       width: 100,
       // 新增行时，数量默认为1
       generateRowValue: () => 1,
-      componentProps: {
-        min: 1,
-      },
-    }),
-    Sheet.col(Sheet.InputNumber<number>, {
+      render: ({ value, onChange }) => <Sheet.InputNumber<number> value={value} onChange={onChange} min={1} />,
+    },
+    {
       title: '单价',
       dataIndex: 'price',
       width: 100,
       // 新增行时，复制上一行的单价
       generateRowValue: (opts) => opts.prevValue?.price || 0,
-      componentProps: {
-        min: 0,
-        precision: 2,
-      },
-    }),
-    Sheet.col(Sheet.Text, {
+      render: ({ value, onChange }) => (
+        <Sheet.InputNumber<number> value={value} onChange={onChange} min={0} precision={2} />
+      ),
+    },
+    {
       title: '总价',
       dataIndex: 'total',
       width: 100,
@@ -50,7 +48,9 @@ const DefaultValueDemo = () => {
         const newRow = value[opts.index];
         return (newRow?.quantity || 0) * (newRow?.price || 0);
       },
-    }),
+      render: ({ value }) => <Sheet.Text value={value} />,
+    },
+    { type: 'operator', key: 'operator', title: '操作', width: 60 },
   ];
 
   return (

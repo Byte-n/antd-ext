@@ -1,4 +1,4 @@
-import Sheet, { type ColumnType, useSheetCell } from '@byte.n/antd-ext/Sheet';
+import Sheet, { type ColumnType } from '@byte.n/antd-ext/Sheet';
 import { Typography } from 'antd';
 import React, { useState } from 'react';
 
@@ -21,23 +21,7 @@ const DEPARTMENT_OPTIONS = [
   { label: '后端', value: 'backend' },
 ];
 
-/** 通过 useSheetCell 读取当前行，负责人选项随部门变化。 */
-function OwnerCell({ value, onChange }: { value?: string; onChange?: (value?: string) => void }) {
-  const { record } = useSheetCell<Employee>();
-  const options = record ? OWNER_OPTIONS[record.department].map((owner) => ({ label: owner, value: owner })) : [];
-
-  return (
-    <Sheet.Select
-      value={value}
-      options={options}
-      placeholder="请选择负责人"
-      style={{ width: '100%' }}
-      onChange={onChange}
-    />
-  );
-}
-
-/** 演示单元格组件通过 useSheetCell 获取整行上下文。 */
+/** 演示数据列 render 通过 record 读取整行上下文。 */
 const ComplexCellDemo = () => {
   const [data, setData] = useState<Employee[]>([
     { id: '1', name: '需求 A', department: 'frontend', owner: '' },
@@ -45,22 +29,33 @@ const ComplexCellDemo = () => {
   ]);
 
   const columns: ColumnType<Employee>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '名称',
       dataIndex: 'name',
       width: 180,
-    }),
-    Sheet.col(Sheet.Select, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '部门',
       dataIndex: 'department',
       width: 140,
-      componentProps: { options: DEPARTMENT_OPTIONS },
-    }),
-    Sheet.col(OwnerCell, {
+      render: ({ value, onChange }) => (
+        <Sheet.Select<Department> value={value} onChange={onChange} options={DEPARTMENT_OPTIONS} />
+      ),
+    },
+    {
       title: '负责人',
       dataIndex: 'owner',
       width: 200,
-    }),
+      render: ({ value, onChange, record }) => (
+        <Sheet.Select<string>
+          value={value}
+          onChange={onChange}
+          options={OWNER_OPTIONS[record.department].map((owner) => ({ label: owner, value: owner }))}
+          placeholder="请选择负责人"
+        />
+      ),
+    },
   ];
 
   return (

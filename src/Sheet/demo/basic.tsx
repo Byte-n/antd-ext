@@ -20,21 +20,19 @@ const BasicDemo = () => {
       width: 200,
       rule: { required: true, message: '请输入姓名' },
     },
-    Sheet.col(Sheet.Input, {
+    {
       title: '姓名',
       dataIndex: 'name',
       width: 200,
       rule: { required: true, message: '请输入姓名' },
-    }),
-    Sheet.col(Sheet.InputNumber, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '年龄',
       dataIndex: 'age',
       width: 150,
-      componentProps: {
-        min: 0,
-        max: 120,
-      },
-    }),
+      render: ({ value, onChange }) => <Sheet.InputNumber value={value} onChange={onChange} min={0} max={120} />,
+    },
   ];
 
   return (

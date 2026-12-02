@@ -15,17 +15,19 @@ const OperatorDemo = () => {
 
   const columns: ColumnType<User>[] = [
     { type: 'operator', key: 'operator', title: '操作', width: 100 },
-    Sheet.col(Sheet.Input, {
+    {
       title: '姓名',
       dataIndex: 'name',
       width: 150,
-    }),
-    Sheet.col(Sheet.Input, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '邮箱',
       dataIndex: 'email',
       width: 200,
       rule: { type: 'email', message: '请输入正确的邮箱格式' },
-    }),
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
   ];
 
   return (

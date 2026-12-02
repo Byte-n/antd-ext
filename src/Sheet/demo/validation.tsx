@@ -18,7 +18,7 @@ const ValidationDemo = () => {
   ]);
 
   const columns: ColumnType<Employee>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '姓名',
       dataIndex: 'name',
       width: 120,
@@ -28,8 +28,9 @@ const ValidationDemo = () => {
         max: 20,
         message: '姓名为必填项，长度2-20个字符',
       },
-    }),
-    Sheet.col(Sheet.InputNumber<number>, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '年龄',
       dataIndex: 'age',
       width: 100,
@@ -40,12 +41,11 @@ const ValidationDemo = () => {
         max: 65,
         message: '年龄必须在18-65之间',
       },
-      componentProps: {
-        min: 18,
-        max: 65,
-      },
-    }),
-    Sheet.col(Sheet.Input, {
+      render: ({ value, onChange }) => (
+        <Sheet.InputNumber<number> value={value} onChange={onChange} min={18} max={65} />
+      ),
+    },
+    {
       title: '邮箱',
       dataIndex: 'email',
       width: 200,
@@ -54,8 +54,9 @@ const ValidationDemo = () => {
         type: 'email',
         message: '请输入正确的邮箱格式',
       },
-    }),
-    Sheet.col(Sheet.InputNumber<number>, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '薪资',
       dataIndex: 'salary',
       width: 120,
@@ -65,13 +66,17 @@ const ValidationDemo = () => {
         min: 0,
         message: '薪资必须大于0',
       },
-      componentProps: {
-        min: 0,
-        precision: 2,
-        formatter: (value) => `¥ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ','),
-        parser: (value) => value?.replace(/¥\s?|(,*)/g, '') as any,
-      },
-    }),
+      render: ({ value, onChange }) => (
+        <Sheet.InputNumber<number>
+          value={value}
+          onChange={onChange}
+          min={0}
+          precision={2}
+          formatter={(input) => `¥ ${input}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+          parser={(input) => input?.replace(/¥\s?|(,*)/g, '') as any}
+        />
+      ),
+    },
   ];
 
   const handleValidate = async () => {

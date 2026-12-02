@@ -1,4 +1,4 @@
-import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
+import Sheet, { type ColumnType } from '@byte.n/antd-ext/Sheet';
 import React, { useState } from 'react';
 
 interface Permission {
@@ -15,36 +15,45 @@ const CheckboxGroupDemo = () => {
   ]);
 
   const columns: ColumnType<Permission>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '角色',
       dataIndex: 'role',
       width: 120,
-    }),
-    Sheet.col(Sheet.CheckBox.Group<string>, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '权限',
       dataIndex: 'permissions',
       width: 300,
-      componentProps: {
-        options: [
-          { label: '读取', value: 'read' },
-          { label: '写入', value: 'write' },
-          { label: '删除', value: 'delete' },
-          { label: '执行', value: 'execute' },
-        ],
-      },
-    }),
-    Sheet.col(Sheet.CheckBox.Group<string>, {
+      render: ({ value, onChange }) => (
+        <Sheet.CheckBox.Group<string>
+          value={value}
+          onChange={onChange}
+          options={[
+            { label: '读取', value: 'read' },
+            { label: '写入', value: 'write' },
+            { label: '删除', value: 'delete' },
+            { label: '执行', value: 'execute' },
+          ]}
+        />
+      ),
+    },
+    {
       title: '标签',
       dataIndex: 'tags',
       width: 250,
-      componentProps: {
-        options: [
-          { label: '重要', value: 'important' },
-          { label: '紧急', value: 'urgent' },
-          { label: '待定', value: 'pending' },
-        ],
-      },
-    }),
+      render: ({ value, onChange }) => (
+        <Sheet.CheckBox.Group<string>
+          value={value}
+          onChange={onChange}
+          options={[
+            { label: '重要', value: 'important' },
+            { label: '紧急', value: 'urgent' },
+            { label: '待定', value: 'pending' },
+          ]}
+        />
+      ),
+    },
   ];
 
   return (

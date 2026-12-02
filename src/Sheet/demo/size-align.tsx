@@ -1,4 +1,4 @@
-import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
+import Sheet, { type ColumnType } from '@byte.n/antd-ext/Sheet';
 import { Radio, Space } from 'antd';
 import React, { useState } from 'react';
 
@@ -17,32 +17,35 @@ const SizeAlignDemo = () => {
   ]);
 
   const columns: ColumnType<Product>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '商品名称',
       dataIndex: 'name',
       width: 200,
-      align: 'start', // 左对齐
-    }),
-    Sheet.col(Sheet.InputNumber<number>, {
+      align: 'start',
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '价格',
       dataIndex: 'price',
       width: 150,
-      align: 'end', // 右对齐（适合数字）
-      componentProps: {
-        precision: 2,
-        formatter: (value) => `¥ ${value}`,
-        parser: (value) => value?.replace(/¥\s?/g, '') as any,
-      },
-    }),
-    Sheet.col(Sheet.InputNumber<number>, {
+      align: 'end',
+      render: ({ value, onChange }) => (
+        <Sheet.InputNumber<number>
+          value={value}
+          onChange={onChange}
+          precision={2}
+          formatter={(input) => `¥ ${input}`}
+          parser={(input) => input?.replace(/¥\s?/g, '') as any}
+        />
+      ),
+    },
+    {
       title: '库存',
       dataIndex: 'stock',
       width: 120,
-      align: 'center', // 居中对齐
-      componentProps: {
-        min: 0,
-      },
-    }),
+      align: 'center',
+      render: ({ value, onChange }) => <Sheet.InputNumber<number> value={value} onChange={onChange} min={0} />,
+    },
   ];
 
   return (

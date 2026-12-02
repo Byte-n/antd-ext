@@ -18,7 +18,7 @@ import type {
   OperatorColumnType,
   RenderColumnType,
   SheetCellContextValue,
-  SheetDataCellProps,
+  SheetDataCellRenderArgs,
   SheetProps,
 } from './types';
 import { validateData } from './utils/validate';
@@ -41,7 +41,6 @@ interface CellFrameProps<RecordType extends AnyObject> {
   rowIndex: number;
   active: boolean;
   error?: string;
-  pending?: boolean;
   align?: Align | [Align, Align];
   validateTooltip?: boolean | Omit<TooltipProps, 'open' | 'title'>;
   children: React.ReactNode;
@@ -61,7 +60,6 @@ function CellFrame<RecordType extends AnyObject>({
   rowIndex,
   active,
   error,
-  pending,
   align,
   validateTooltip,
   children,
@@ -72,7 +70,6 @@ function CellFrame<RecordType extends AnyObject>({
       className={classNames(`${prefixCls}-cell-content`, {
         [`${prefixCls}-cell-content-active`]: active,
         [`${prefixCls}-cell-content-error`]: Boolean(error),
-        [`${prefixCls}-cell-content-pending`]: pending,
         [`${prefixCls}-cell-align-x-${aligns[0]}`]: true,
         [`${prefixCls}-cell-align-y-${aligns[1]}`]: true,
       })}
@@ -94,8 +91,8 @@ function CellFrame<RecordType extends AnyObject>({
       content
     );
   const contextValue = useMemo<SheetCellContextValue<RecordType>>(
-    () => ({ record, rowIndex, active, error, pending }),
-    [record, rowIndex, active, error, pending],
+    () => ({ record, rowIndex, active, error }),
+    [record, rowIndex, active, error],
   );
   return <SheetCellContext.Provider value={contextValue}>{wrappedContent}</SheetCellContext.Provider>;
 }
@@ -116,7 +113,6 @@ function InternalSheet<RecordType extends AnyObject>(
     styles,
     createNewKey,
     renderEmpty,
-    cellState,
     validateTooltip,
     prefixCls: cusPrefixCls,
     onRowChange,
@@ -235,14 +231,21 @@ function InternalSheet<RecordType extends AnyObject>(
         render: (_: unknown, record: RecordType, rowIndex: number) => {
           const index = getRowIndex(record, rowIndex);
           if (dataColumn) {
-            const validationError = cellStatus[columnIndex]?.[index];
-            const saveState = cellState?.(record, key ?? String(dataIndex));
-            const error = validationError ?? saveState?.error;
+            const error = cellStatus[columnIndex]?.[index];
             const active = activeCell?.columnIndex === columnIndex && activeCell.rowIndex === index;
-            const CellComponent = (dataColumn.Component ?? Weigets.Text) as React.ComponentType<
-              SheetDataCellProps<RecordType[keyof RecordType]>
-            >;
-            const cellValue = record[dataColumn.dataIndex];
+            const args: SheetDataCellRenderArgs<RecordType, RecordType[keyof RecordType]> = {
+              record,
+              rowIndex: index,
+              active,
+              error,
+              value: record[dataColumn.dataIndex],
+              onChange: (nextValue) => updateCellByKey(index, dataColumn.dataIndex, nextValue),
+            };
+            const content = dataColumn.render ? (
+              (dataColumn.render as (renderArgs: typeof args) => React.ReactNode)(args)
+            ) : (
+              <Weigets.Text value={args.value} />
+            );
             return (
               <CellFrame
                 prefixCls={prefixCls}
@@ -250,25 +253,20 @@ function InternalSheet<RecordType extends AnyObject>(
                 rowIndex={index}
                 active={active}
                 error={error}
-                pending={saveState?.pending}
                 align={column.align}
                 validateTooltip={validateTooltip}
               >
-                <CellComponent
-                  {...(dataColumn.componentProps ?? {})}
-                  value={cellValue}
-                  onChange={(nextValue) => updateCellByKey(index, dataColumn.dataIndex, nextValue)}
-                />
+                {content}
               </CellFrame>
             );
           }
 
           const content = isRender
-            ? (column as RenderColumnType<RecordType>).render(record, index)
-            : (column as OperatorColumnType<RecordType>).render?.(record, index, {
-                insertRow,
-                deleteRow,
-                updateCell,
+            ? (column as RenderColumnType<RecordType>).render({ record, rowIndex: index })
+            : (column as OperatorColumnType<RecordType>).render?.({
+                record,
+                rowIndex: index,
+                actions: { insertRow, deleteRow, updateCell },
               }) ?? <OperatorColumn index={index} insertRow={insertRow} deleteRow={deleteRow} />;
 
           return (
@@ -281,7 +279,6 @@ function InternalSheet<RecordType extends AnyObject>(
     },
     [
       activeCell,
-      cellState,
       cellStatus,
       deleteRow,
       getRowIndex,
@@ -346,17 +343,11 @@ const Sheet = React.forwardRef(InternalSheet) as unknown as SheetComponent;
 type WeigetsTypes = typeof Weigets;
 
 interface SheetComponent extends WeigetsTypes {
-  /**
-   * 定义数据列的类型增强辅助工具函数。
-   */
-  col: typeof col;
-
   <RecordType extends AnyObject>(
     props: SheetProps<RecordType> & { ref?: React.Ref<SheetRef<RecordType>> },
   ): React.ReactElement;
 }
 
-Sheet.col = col;
 Object.assign(Sheet, Weigets);
 
 export type {
@@ -367,17 +358,13 @@ export type {
   RenderColumnType,
   SheetCellContextValue,
   SheetDataCellProps,
+  SheetDataCellRenderArgs,
   SheetOperatorActions,
+  SheetOperatorCellRenderArgs,
   SheetProps,
+  SheetRenderCellArgs,
   SheetTableProps,
 } from './types';
 export { useSheetCell };
-
-function col<RecordType extends AnyObject, K extends keyof RecordType, Props extends SheetDataCellProps<RecordType[K]>>(
-  Component: React.ComponentType<Props>,
-  v: Omit<DataColumnType<RecordType, K, Props>, 'Component'>,
-): DataColumnType<RecordType, K, Props> {
-  return { ...v, Component };
-}
 
 export default Sheet;

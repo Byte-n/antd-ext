@@ -1,4 +1,4 @@
-import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
+import Sheet, { type ColumnType } from '@byte.n/antd-ext/Sheet';
 import React, { useState } from 'react';
 
 interface Task {
@@ -15,31 +15,37 @@ const CustomCellDemo = () => {
   ]);
 
   const columns: ColumnType<Task>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '任务名称',
       dataIndex: 'name',
       width: 200,
       rule: { required: true, message: '请输入任务名称' },
-    }),
-    Sheet.col(Sheet.CheckBox, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '已完成',
       dataIndex: 'completed',
       width: 80,
       align: 'center',
-    }),
-    Sheet.col(Sheet.Select<string>, {
+      render: ({ value, onChange }) => <Sheet.CheckBox value={value} onChange={onChange} />,
+    },
+    {
       title: '类别',
       dataIndex: 'category',
       width: 150,
-      componentProps: {
-        options: [
-          { label: '开发', value: 'development' },
-          { label: '审查', value: 'review' },
-          { label: '测试', value: 'testing' },
-          { label: '部署', value: 'deployment' },
-        ],
-      },
-    }),
+      render: ({ value, onChange }) => (
+        <Sheet.Select<string>
+          value={value}
+          onChange={onChange}
+          options={[
+            { label: '开发', value: 'development' },
+            { label: '审查', value: 'review' },
+            { label: '测试', value: 'testing' },
+            { label: '部署', value: 'deployment' },
+          ]}
+        />
+      ),
+    },
   ];
 
   return (

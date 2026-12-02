@@ -16,32 +16,34 @@ const CustomOperatorColDemo = () => {
   ]);
 
   const columns: ColumnType<Product>[] = [
-    Sheet.col(Sheet.Input, {
+    {
       title: '产品名称',
       dataIndex: 'name',
       width: 200,
-    }),
-    Sheet.col(Sheet.InputNumber<number>, {
+      render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
+    },
+    {
       title: '价格',
       dataIndex: 'price',
       width: 150,
-    }),
+      render: ({ value, onChange }) => <Sheet.InputNumber<number> value={value} onChange={onChange} />,
+    },
     {
       type: 'operator',
       key: 'operator',
       title: '操作',
       width: 120,
-      render: (record, index, { insertRow, deleteRow }) => {
+      render: ({ record, rowIndex, actions: { insertRow, deleteRow } }) => {
         const rest: Partial<Product> = { ...record };
         delete rest.id;
         return (
           <Space size={4}>
-            <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => insertRow(index)} title="插入" />
+            <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => insertRow(rowIndex)} title="插入" />
             <Button
               type="text"
               size="small"
               icon={<CopyOutlined />}
-              onClick={() => insertRow(index, rest)}
+              onClick={() => insertRow(rowIndex, rest)}
               title="复制"
             />
             <Button
@@ -49,7 +51,7 @@ const CustomOperatorColDemo = () => {
               size="small"
               danger
               icon={<DeleteOutlined />}
-              onClick={() => deleteRow(index)}
+              onClick={() => deleteRow(rowIndex)}
               title="删除"
             />
           </Space>
