@@ -98,6 +98,20 @@ description: 可编辑表格组件，支持数据验证、动态行操作和表�
 
 <code src="./demo/row-events.tsx"></code>
 
+### 透传 Table 属性
+
+Sheet 会把未占用的 antd `TableProps` 透传给底层 Table，例如 `scroll`、`pagination`、`onRow`、`loading`、`locale`、`sticky`、`rowClassName`、`rowSelection`、`expandable` 等。`dataSource`、`columns`、`rowKey`、`size`、`className`、`style`、`classNames`、`styles`、`prefixCls`、`onChange` 由 Sheet 接管。
+
+默认沿用 antd Table 的分页行为，需要关闭时传 `pagination={false}`。
+
+<code src="./demo/table-props.tsx"></code>
+
+### 行上下文
+
+单元格组件可通过 `useSheetRow`（或 `Sheet.useRow`）读取当前行的完整数据与索引，适合候选项依赖整行的复杂单元格。
+
+<code src="./demo/complex-cell.tsx"></code>
+
 ## API
 
 ### Sheet
@@ -123,6 +137,33 @@ description: 可编辑表格组件，支持数据验证、动态行操作和表�
 | styles          | 自定义各部分样式                                                       | `TableProps['styles']`                                                      | -      | -    |
 | validateTooltip | 验证错误提示的配置，`false` 表示不显示 Tooltip                         | `boolean \| Omit<TooltipProps, 'open' \| 'title'>`                          | -      | -    |
 | value           | 表格数据（受控模式）                                                   | `RecordType[]`                                                              | -      | -    |
+
+> 除上表参数外，Sheet 支持透传 antd `TableProps`（类型为 `SheetTableProps`），已排除 `columns`、`dataSource`、`rowKey`、`size`、`className`、`style`、`classNames`、`styles`、`prefixCls`、`onChange`。常用透传属性包括 `scroll`、`pagination`、`onRow`、`loading`、`locale`、`sticky`、`rowClassName`、`rowSelection`、`expandable`、`virtual`。
+
+### Sheet.useRow
+
+在单元格组件内读取当前行的完整数据与索引。也可以从包入口具名导入 `useSheetRow`。
+
+```typescript
+const { record, rowIndex } = Sheet.useRow<RecordType>();
+```
+
+| 返回值   | 说明           | 类型         |
+| -------- | -------------- | ------------ |
+| record   | 当前行完整数据 | `RecordType` |
+| rowIndex | 当前行索引     | `number`     |
+
+### 单元格组件 props
+
+通过 `Sheet.col` 传入的 `Component` 会接收以下 props：
+
+| 参数      | 说明                                   | 类型                              |
+| --------- | -------------------------------------- | --------------------------------- |
+| className | 单元格类名                             | `string`                          |
+| onChange  | 单元格值变化回调，清空时以 `undefined` | `(value: T \| undefined) => void` |
+| value     | 单元格值                               | `T`                               |
+
+行上下文通过 `Sheet.useRow` 获取，不会作为 props 传入，避免被转发到 DOM。
 
 ### Sheet.col (Data Column Helper)
 

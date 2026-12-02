@@ -10,7 +10,7 @@ import { ColumnType as _ColumnType } from 'antd/es/table';
 import classNames from 'classnames';
 import React, { useCallback, useContext, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { isNil } from '../utils/object';
-import Cell, { DataCellComponentProps, DataCellProps } from './components/DataCell';
+import Cell, { DataCellComponentProps, DataCellProps, useSheetRow } from './components/DataCell';
 import Empty, { EmptyProps } from './components/Empty';
 import OperatorCell, { OperatorCellComponentProps } from './components/OperatorCell';
 import OperatorColumn from './components/OperatorColumn';
@@ -66,7 +66,27 @@ export type ColumnType<RecordType> =
   | { [K in keyof RecordType]: DataColumnType<RecordType, K> }[keyof RecordType]
   | OperatorColumnType<RecordType>;
 
-interface BaseSheetProps<RecordType extends AnyObject> {
+/**
+ * 透传给底层 antd Table 的属性。
+ *
+ * Sheet 已接管列、数据源、行键、尺寸与样式相关属性，这里排除以免与 Sheet 自身 API 冲突。
+ */
+export type SheetTableProps<RecordType extends AnyObject> = Omit<
+  TableProps<RecordType>,
+  | 'columns'
+  | 'dataSource'
+  | 'rowKey'
+  | 'size'
+  | 'className'
+  | 'style'
+  | 'classNames'
+  | 'styles'
+  | 'prefixCls'
+  | 'onChange'
+  | 'ref'
+>;
+
+interface SheetOwnProps<RecordType extends AnyObject> {
   prefixCls?: string;
   columns: ColumnType<RecordType>[];
   defaultValue?: RecordType[];
@@ -111,6 +131,8 @@ interface BaseSheetProps<RecordType extends AnyObject> {
   validateTooltip?: DataCellProps<RecordType>['validateTooltip'];
 }
 
+type BaseSheetProps<RecordType extends AnyObject> = SheetOwnProps<RecordType> & SheetTableProps<RecordType>;
+
 export type SheetProps<RecordType extends AnyObject> = BaseSheetProps<RecordType> &
   {
     [K in keyof RecordType]: {
@@ -150,6 +172,7 @@ function InternalSheet<RecordType extends AnyObject>(
     onRowChange,
     onRowInsert,
     onRowDelete,
+    ...tableProps
   } = props;
 
   const isControlled = _value !== undefined;
@@ -186,6 +209,17 @@ function InternalSheet<RecordType extends AnyObject>(
     onRowInsert,
     onRowDelete,
   });
+
+  // 分页开启时 Table 回调拿到的是当前页索引，这里按 rowKey 映射回完整数据中的索引。
+  const rowIndexByKey = useMemo(() => {
+    const map = new Map<unknown, number>();
+    value.forEach((item, index) => map.set(item[rowKey], index));
+    return map;
+  }, [value, rowKey]);
+  const getRowIndex = useCallback(
+    (record: RecordType, fallback: number) => rowIndexByKey.get(record[rowKey]) ?? fallback,
+    [rowIndexByKey, rowKey],
+  );
 
   const [cellClickCount, setCellClickCount] = useState<[number, number, number]>([-1, -1, 1]);
   const tableRef = useRef<GetRef<typeof Table>>(null);
@@ -250,8 +284,9 @@ function InternalSheet<RecordType extends AnyObject>(
           if (!record || isNil(rowIndex)) {
             return {};
           }
+          const index = getRowIndex(record, rowIndex);
           if (isDataCell) {
-            const { edited, errorMessage, clickCount } = computeStatus(rowIndex, columnIndex);
+            const { edited, errorMessage, clickCount } = computeStatus(index, columnIndex);
             const cns = isDataCell
               ? classNames(`${prefixCls}-cell-data`, {
                   [`${prefixCls}-cell-error`]: errorMessage,
@@ -265,7 +300,7 @@ function InternalSheet<RecordType extends AnyObject>(
             return {
               className: cns,
               onMouseDown: (e) => {
-                const newCellClickCount: typeof cellClickCount = [columnIndex, rowIndex, edited ? clickCount + 1 : 1];
+                const newCellClickCount: typeof cellClickCount = [columnIndex, index, edited ? clickCount + 1 : 1];
                 // 双击进入编辑的第二次按下：浏览器默认会选中光标附近的单词。
                 // 在默认行为执行前 preventDefault 阻止选词，再手动聚焦并定位光标，避免“先选中再取消”的闪烁。
                 const textControl = getTextControl(e.target);
@@ -288,14 +323,16 @@ function InternalSheet<RecordType extends AnyObject>(
           };
         },
         render: (_: any, record: RecordType, rowIndex: number) => {
+          const index = getRowIndex(record, rowIndex);
           if (isDataCell) {
-            const { edited, errorMessage } = computeStatus(rowIndex, columnIndex);
+            const { edited, errorMessage } = computeStatus(index, columnIndex);
             return (
               <Cell<RecordType>
                 componentProps={componentProps}
                 Component={(Component ?? Weigets.Text) as React.ComponentType<DataCellComponentProps>}
                 value={record[dataIndex]}
-                rowIndex={rowIndex}
+                record={record}
+                rowIndex={index}
                 dataIndex={dataIndex}
                 validateTooltip={Component ? validateTooltip : false}
                 edited={edited}
@@ -311,7 +348,7 @@ function InternalSheet<RecordType extends AnyObject>(
             <OperatorCell<RecordType>
               Component={Component as React.ComponentType<OperatorCellComponentProps<RecordType>>}
               value={record}
-              index={rowIndex}
+              index={index}
               prefixCls={prefixCls}
               componentProps={componentProps}
               onInsertRow={insertRow}
@@ -324,7 +361,7 @@ function InternalSheet<RecordType extends AnyObject>(
         },
       };
     },
-    [computeStatus, prefixCls, updateCellByKey, validateTooltip, updateCell],
+    [computeStatus, getRowIndex, prefixCls, updateCellByKey, validateTooltip, updateCell],
   );
   const realColumns = useMemo<TableProps<RecordType>['columns']>(() => {
     const cols: TableProps<RecordType>['columns'] = !columns ? [] : columns.map(convertColumn);
@@ -332,11 +369,12 @@ function InternalSheet<RecordType extends AnyObject>(
     const opr = {
       title: operatorColumn?.title,
       width: operatorColumn?.width ?? 60,
-      render: (_: any, _record: RecordType, index: number) => {
+      render: (_: any, record: RecordType, index: number) => {
+        const rowIndex = getRowIndex(record, index);
         if (operatorColumn?.render) {
-          return operatorColumn.render(_record, index);
+          return operatorColumn.render(record, rowIndex);
         }
-        return <OperatorColumn index={index} insertRow={insertRow} deleteRow={deleteRow} />;
+        return <OperatorColumn index={rowIndex} insertRow={insertRow} deleteRow={deleteRow} />;
       },
     };
     if (operatorColumn?.position === 'left') {
@@ -348,6 +386,7 @@ function InternalSheet<RecordType extends AnyObject>(
   }, [
     columns,
     convertColumn,
+    getRowIndex,
     operatorColumn?.position,
     operatorColumn?.render,
     operatorColumn?.title,
@@ -375,6 +414,7 @@ function InternalSheet<RecordType extends AnyObject>(
       <FormItemInputContext.Provider value={emptyObject}>
         <Table<RecordType>
           bordered
+          {...tableProps}
           rowKey={rowKey}
           ref={tableRef}
           dataSource={value}
@@ -416,6 +456,8 @@ interface SheetComponent extends WeigetsTypes {
   col: typeof col;
   operatorCol: typeof operatorCol;
   extractInnerLayoutClasses: typeof extractInnerLayoutClasses;
+  /** 在单元格组件内读取当前行的完整数据与索引 */
+  useRow: typeof useSheetRow;
 
   <RecordType extends AnyObject>(
     props: SheetProps<RecordType> & { ref?: React.Ref<SheetRef<RecordType>> },
@@ -425,7 +467,11 @@ interface SheetComponent extends WeigetsTypes {
 Sheet.col = col;
 Sheet.extractInnerLayoutClasses = extractInnerLayoutClasses;
 Sheet.operatorCol = operatorCol;
+Sheet.useRow = useSheetRow;
 Object.assign(Sheet, Weigets);
+
+export type { SheetRowContextValue } from './components/DataCell';
+export { useSheetRow };
 
 function col<RecordType, K extends keyof RecordType, Props extends DataCellComponentProps<RecordType[K]>>(
   Component: React.ComponentType<Props>,
