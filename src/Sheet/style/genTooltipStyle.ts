@@ -6,5 +6,5 @@ export default function genTooltipStyle(token: FullToken<'Sheet'>) {
     [`${componentCls}-tip${componentCls}-tip-error`]: {
       '--ant-color-bg-spotlight': colorError,
     },
-  }
+  };
 }

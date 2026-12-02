@@ -1,6 +1,5 @@
 import { CopyOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
-import { OperatorCellComponentProps } from '@byte.n/antd-ext/Sheet/components/OperatorCell';
+import Sheet, { type ColumnType } from '@byte.n/antd-ext/Sheet';
 import { Button, Space } from 'antd';
 import React, { useState } from 'react';
 
@@ -9,27 +8,6 @@ interface Product {
   name: string;
   price: number;
 }
-
-// 自定义操作列组件
-const CustomOperator: React.FC<OperatorCellComponentProps<Product>> = ({ onInsertRow, onDeleteRow, index, value }) => {
-  // 复制当前行
-  const handleCopy = () => {
-    if (!value) {
-      return;
-    }
-    const rest: Partial<Product> = { ...value };
-    delete rest.id;
-    onInsertRow?.(index ?? 0, rest);
-  };
-
-  return (
-    <Space size={4}>
-      <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => onInsertRow?.(0)} title="插入" />
-      <Button type="text" size="small" icon={<CopyOutlined />} onClick={handleCopy} title="复制" />
-      <Button type="text" size="small" danger icon={<DeleteOutlined />} onClick={() => onDeleteRow?.(0)} title="删除" />
-    </Space>
-  );
-};
 
 const CustomOperatorColDemo = () => {
   const [data, setData] = useState<Product[]>([
@@ -48,12 +26,36 @@ const CustomOperatorColDemo = () => {
       dataIndex: 'price',
       width: 150,
     }),
-    // 在末尾定义自定义操作列
-    Sheet.operatorCol(CustomOperator, {
+    {
+      type: 'operator',
+      key: 'operator',
       title: '操作',
       width: 120,
-      type: 'operator',
-    }),
+      render: (record, index, { insertRow, deleteRow }) => {
+        const rest: Partial<Product> = { ...record };
+        delete rest.id;
+        return (
+          <Space size={4}>
+            <Button type="text" size="small" icon={<PlusOutlined />} onClick={() => insertRow(index)} title="插入" />
+            <Button
+              type="text"
+              size="small"
+              icon={<CopyOutlined />}
+              onClick={() => insertRow(index, rest)}
+              title="复制"
+            />
+            <Button
+              type="text"
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => deleteRow(index)}
+              title="删除"
+            />
+          </Space>
+        );
+      },
+    },
   ];
 
   return (

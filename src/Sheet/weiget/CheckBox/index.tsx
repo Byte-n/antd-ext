@@ -1,31 +1,20 @@
-import { DataCellComponentProps } from '@byte.n/antd-ext/Sheet/components/DataCell';
-import { extractInnerLayoutClasses } from '@byte.n/antd-ext/Sheet/utils/extractInnerLayoutClasses';
-import { Checkbox as AntdCheckbox, CheckboxChangeEvent, CheckboxProps as AntdCheckboxProps } from 'antd';
-import { CheckboxGroupProps } from 'antd/es/checkbox';
-import React, { useCallback } from 'react';
+import type { CheckboxProps as AntdCheckboxProps } from 'antd';
+import { Checkbox as AntdCheckbox } from 'antd';
+import type { CheckboxGroupProps } from 'antd/es/checkbox';
+import React from 'react';
+import type { SheetDataCellProps } from '../../types';
 
 export interface CheckBoxProps<T>
-  extends DataCellComponentProps<T>,
-    Omit<AntdCheckboxProps, 'checked' | 'defaultChecked' | keyof DataCellComponentProps> {}
+  extends SheetDataCellProps<T>,
+    Omit<AntdCheckboxProps, 'checked' | 'defaultChecked' | keyof SheetDataCellProps> {}
 
 export interface CellCheckBoxGroupProps<T>
-  extends DataCellComponentProps<T[]>,
-    Omit<CheckboxGroupProps, keyof DataCellComponentProps> {}
+  extends SheetDataCellProps<T[]>,
+    Omit<CheckboxGroupProps, keyof SheetDataCellProps> {}
 
-function CellCheckBoxGroup<T>(props: CellCheckBoxGroupProps<T>) {
-  const { value, onChange, className, ...restProps } = props;
-
-  const onGroupChange = useCallback((checkedValues: T[]) => onChange?.(checkedValues), [onChange]);
-  const [wrapper, inner] = extractInnerLayoutClasses(className);
+function CellCheckBoxGroup<T>({ value, onChange, ...restProps }: CellCheckBoxGroupProps<T>) {
   return (
-    <div className={wrapper}>
-      <AntdCheckbox.Group<T>
-        {...restProps}
-        value={value ?? []}
-        onChange={onGroupChange}
-        className={inner}
-      />
-    </div>
+    <AntdCheckbox.Group<T> {...restProps} value={value ?? []} onChange={(checkedValues) => onChange?.(checkedValues)} />
   );
 }
 
@@ -36,10 +25,8 @@ function CellCheckBoxGroup<T>(props: CellCheckBoxGroupProps<T>) {
  * // 普通复选框模式
  * <CellCheckBox />
  */
-function CellCheck(props: CheckBoxProps<boolean>) {
-  const { value, onChange, ...restProps } = props;
-  const onChecked = useCallback((e: CheckboxChangeEvent) => onChange?.(e.target.checked), [onChange]);
-  return <AntdCheckbox {...restProps} checked={Boolean(value)} onChange={onChecked} />;
+function CellCheck({ value, onChange, ...restProps }: CheckBoxProps<boolean>) {
+  return <AntdCheckbox {...restProps} checked={Boolean(value)} onChange={(e) => onChange?.(e.target.checked)} />;
 }
 
 (CellCheck as CellCheckBoxType).Group = CellCheckBoxGroup;

@@ -1,22 +1,19 @@
-import { DataCellComponentProps } from '@byte.n/antd-ext/Sheet/components/DataCell';
-import { Radio as AntdRadio, RadioChangeEvent, RadioProps as AntdRadioProps } from 'antd';
-import { RadioGroupProps as AntdRadioGroupProps } from 'antd/es/radio';
-import React, { useCallback } from 'react';
+import type { RadioProps as AntdRadioProps, RadioChangeEvent } from 'antd';
+import { Radio as AntdRadio } from 'antd';
+import type { RadioGroupProps as AntdRadioGroupProps } from 'antd/es/radio';
+import React from 'react';
+import type { SheetDataCellProps } from '../../types';
 
 export interface RadioProps<T>
-  extends DataCellComponentProps<T>,
-    Omit<AntdRadioProps, 'checked' | 'defaultChecked' | keyof DataCellComponentProps> {}
+  extends SheetDataCellProps<T>,
+    Omit<AntdRadioProps, 'checked' | 'defaultChecked' | keyof SheetDataCellProps> {}
 
 export interface RadioGroupProps<T>
-  extends DataCellComponentProps<T>,
-    Omit<AntdRadioGroupProps, keyof DataCellComponentProps> {}
+  extends SheetDataCellProps<T>,
+    Omit<AntdRadioGroupProps, keyof SheetDataCellProps> {}
 
-function CellRadioGroup<T>(props: RadioGroupProps<T>) {
-  const { value, onChange, ...restProps } = props;
-
-  const onGroupChange = useCallback((e: any) => onChange?.(e.target.value), [onChange]);
-
-  return <AntdRadio.Group {...restProps} value={value} onChange={onGroupChange} />;
+function CellRadioGroup<T>({ value, onChange, ...restProps }: RadioGroupProps<T>) {
+  return <AntdRadio.Group {...restProps} value={value} onChange={(e) => onChange?.(e.target.value)} />;
 }
 
 /**
@@ -28,17 +25,14 @@ function CellRadioGroup<T>(props: RadioGroupProps<T>) {
  * // 普通单选框模式
  * <CellRadio />
  */
-function Radio(props: RadioProps<boolean>) {
-  const { value, onChange, ...restProps } = props;
-
-  const onChecked = useCallback(
-    (e: RadioChangeEvent) => {
-      onChange?.(e.target.checked);
-    },
-    [onChange],
+function Radio({ value, onChange, ...restProps }: RadioProps<boolean>) {
+  return (
+    <AntdRadio
+      {...restProps}
+      checked={Boolean(value)}
+      onChange={(e: RadioChangeEvent) => onChange?.(e.target.checked)}
+    />
   );
-
-  return <AntdRadio {...restProps} checked={Boolean(value)} onChange={onChecked} />;
 }
 
 (Radio as RadioType).Group = CellRadioGroup;

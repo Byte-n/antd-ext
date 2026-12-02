@@ -1,5 +1,5 @@
-import Sheet, { ColumnType, useSheetRow } from '@byte.n/antd-ext/Sheet';
-import { Select, Typography } from 'antd';
+import Sheet, { type ColumnType, useSheetCell } from '@byte.n/antd-ext/Sheet';
+import { Typography } from 'antd';
 import React, { useState } from 'react';
 
 type Department = 'frontend' | 'backend';
@@ -21,17 +21,23 @@ const DEPARTMENT_OPTIONS = [
   { label: '后端', value: 'backend' },
 ];
 
-/** 通过 useSheetRow 读取当前行，负责人选项随部门变化。 */
+/** 通过 useSheetCell 读取当前行，负责人选项随部门变化。 */
 function OwnerCell({ value, onChange }: { value?: string; onChange?: (value?: string) => void }) {
-  const { record } = useSheetRow<Employee>();
+  const { record } = useSheetCell<Employee>();
   const options = record ? OWNER_OPTIONS[record.department].map((owner) => ({ label: owner, value: owner })) : [];
 
   return (
-    <Select value={value} options={options} placeholder="请选择负责人" style={{ width: '100%' }} onChange={onChange} />
+    <Sheet.Select
+      value={value}
+      options={options}
+      placeholder="请选择负责人"
+      style={{ width: '100%' }}
+      onChange={onChange}
+    />
   );
 }
 
-/** 演示单元格组件通过 useSheetRow 获取整行上下文。 */
+/** 演示单元格组件通过 useSheetCell 获取整行上下文。 */
 const ComplexCellDemo = () => {
   const [data, setData] = useState<Employee[]>([
     { id: '1', name: '需求 A', department: 'frontend', owner: '' },
@@ -44,7 +50,7 @@ const ComplexCellDemo = () => {
       dataIndex: 'name',
       width: 180,
     }),
-    Sheet.col(Select, {
+    Sheet.col(Sheet.Select, {
       title: '部门',
       dataIndex: 'department',
       width: 140,

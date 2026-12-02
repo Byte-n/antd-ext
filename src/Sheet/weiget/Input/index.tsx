@@ -1,11 +1,11 @@
-import { DataCellComponentProps } from '@byte.n/antd-ext/Sheet/components/DataCell';
 import React from 'react';
 import EnhancedInput, { type EnhancedInputProps } from '../../../EnhancedInput';
+import type { SheetDataCellProps } from '../../types';
 
 export interface InputProps
-  extends DataCellComponentProps<string>,
-    Omit<EnhancedInputProps, keyof DataCellComponentProps<string>> {}
+  extends SheetDataCellProps<string>,
+    Omit<EnhancedInputProps, keyof SheetDataCellProps<string>> {}
 
 export default function Input(props: InputProps) {
-  return <EnhancedInput {...props} />;
+  return <EnhancedInput variant="borderless" {...props} style={{ width: '100%', ...props.style }} />;
 }

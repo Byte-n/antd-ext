@@ -6,7 +6,7 @@ import AntdFormItem from 'antd/es/form/FormItem';
 import React, { useMemo, useRef } from 'react';
 
 export default function FormItem<Values, RecordType extends AnyObject>(
-  props: Omit<SheetProps<RecordType>, 'defaultValue'> &
+  props: SheetProps<RecordType> &
     Omit<GetProps<typeof AntdFormItem<Values>>, 'rules'> & {
       validateErrorMessage?: string;
     },

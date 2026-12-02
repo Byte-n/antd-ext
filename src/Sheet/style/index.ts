@@ -10,113 +10,66 @@ export interface ComponentToken {}
 
 export interface SheetToken extends FullToken<'Sheet'> {}
 
-// 定义 Sheet 的样式
 const createStyle: GenerateStyle<SheetToken> = (token: FullToken<'Sheet'>) => {
-  const {
-    componentCls,
-    colorErrorBgHover,
-    colorErrorBgActive,
-    colorSuccessBgHover,
-    colorWarningBgHover,
-    paddingXXS,
-    paddingXS,
-  } = token;
+  const { componentCls, colorErrorBgHover, colorSuccessBgHover, colorWarningBgHover, colorErrorBgActive } = token;
   return {
-    [componentCls]: [
-      {
-        [`${componentCls}-tbody>tr${componentCls}-row>td${componentCls}-cell`]: {
-          height: 0,
-
-          [`&:not(${componentCls}-cell-layout-inline)`]: {
-            padding: 0,
-          },
-
-          // 大小
-          [`&${componentCls}-cell-layout-w-full`]: {
-            [`${componentCls}-cell-inner-layout`]: {
-              width: '100%',
-            },
-          },
-          [`&${componentCls}-cell-layout-h-full`]: {
-            [`${componentCls}-cell-inner-layout`]: {
-              height: '100%',
-            },
-          },
-
-          // 对齐
-          [`${componentCls}-cell-inner`]: {
-            display: 'flex',
-            overflow: 'hidden',
-            height: '100%',
-            width: '100%',
-
-            ...genAlignStyle(componentCls),
-          },
-
-          // 数据行的内容
-          [`&${componentCls}-cell-data`]: {
-            '&>*': {
-              pointerEvents: 'none',
-            },
-            [`&${componentCls}-cell-no-selection::selection`]: {
-              background: 'transparent',
-              color: 'currentColor',
-            },
-            [`&${componentCls}-cell-error`]: {
-              background: colorErrorBgHover,
-            },
-
-            [`&${componentCls}-cell-active`]: {
-              boxShadow: `inset 0 0 0 1px var(--ant-color-primary)`,
-
-              [`&>*`]: {
-                pointerEvents: 'unset',
-              },
-            },
-          },
-
-          // 操作行的内容
-          [`&${componentCls}-cell-operator`]: {
-            paddingBlock: paddingXXS,
-            paddingInline: paddingXS,
-          },
-        },
-        [`${componentCls}-thead>tr>th${componentCls}-cell`]: [
-          genStatusStyle(token, { status: 'success', background: colorSuccessBgHover }),
-          genStatusStyle(token, { status: 'warning', background: colorWarningBgHover }),
-          genStatusStyle(token, { status: 'error', background: colorErrorBgActive }),
-        ],
+    // 单元格框架由 Sheet 负责：td 不承担 padding，内容槽统一布局。
+    [componentCls]: {
+      [`${componentCls}-tbody>tr${componentCls}-row>td${componentCls}-cell`]: {
+        height: 0,
+        padding: 0,
       },
-    ],
+      [`${componentCls}-thead>tr>th${componentCls}-cell`]: [
+        genStatusStyle(token, { status: 'success', background: colorSuccessBgHover }),
+        genStatusStyle(token, { status: 'warning', background: colorWarningBgHover }),
+        genStatusStyle(token, { status: 'error', background: colorErrorBgActive }),
+      ],
+    },
 
-    // 根据sheet的大小，调整单元格的内边距
+    // 内容槽：唯一的布局与对齐入口。
+    [`${componentCls}-cell-content`]: {
+      display: 'flex',
+      alignItems: 'center',
+      width: '100%',
+      height: '100%',
+      minWidth: 0,
+      overflow: 'hidden',
+      ...genAlignStyle(componentCls),
+    },
+
+    // 根据 Sheet 尺寸调整内容槽内边距。
     [`${componentCls}-wrapper ${componentCls}`]: {
-      [`${componentCls}-tbody>tr>td ${componentCls}-cell-inner-layout`]: {
-        // background: 'red'
-        border: 'none',
-        boxShadow: 'none',
-        background: 'transparent',
-        borderRadius: 0,
-        margin: 0,
+      [`${componentCls}-tbody>tr>td ${componentCls}-cell-content`]: {
         paddingBlock: 'var(--ant-table-cell-padding-block)',
         paddingInline: 'var(--ant-table-cell-padding-inline)',
       },
 
       [`&${componentCls}-small`]: {
-        [`${componentCls}-tbody>tr>td ${componentCls}-cell-inner-layout`]: {
+        [`${componentCls}-tbody>tr>td ${componentCls}-cell-content`]: {
           paddingBlock: 'var(--ant-table-cell-padding-block-sm)',
           paddingInline: 'var(--ant-table-cell-padding-inline-sm)',
         },
       },
+
       [`&${componentCls}-middle`]: {
-        [`${componentCls}-tbody>tr>td ${componentCls}-cell-inner-layout`]: {
+        [`${componentCls}-tbody>tr>td ${componentCls}-cell-content`]: {
           paddingBlock: 'var(--ant-table-cell-padding-block-md)',
           paddingInline: 'var(--ant-table-cell-padding-inline-md)',
         },
       },
     },
 
-    // [`${componentCls}-wrapper`]: [],
+    // 单元格状态：选中、校验/保存错误、保存中。
+    [`${componentCls}-cell-content-active`]: {
+      boxShadow: 'inset 0 0 0 1px var(--ant-color-primary)',
+    },
+    [`${componentCls}-cell-content-error`]: {
+      background: colorErrorBgHover,
+    },
+    [`${componentCls}-cell-content-pending`]: {
+      opacity: 0.6,
+    },
+
     ...genTooltipStyle(token),
   };
 };

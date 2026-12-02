@@ -1,4 +1,4 @@
-import { Button, Empty as AntdEmpty } from 'antd';
+import { Empty as AntdEmpty, Button } from 'antd';
 import React from 'react';
 
 export interface EmptyProps {

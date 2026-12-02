@@ -1,5 +1,4 @@
 import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
-import { DataCellComponentProps } from '@byte.n/antd-ext/Sheet/components/DataCell';
 import React, { useState } from 'react';
 
 interface Order {
@@ -42,7 +41,7 @@ const DefaultValueDemo = () => {
         precision: 2,
       },
     }),
-    Sheet.col(Sheet.Text as unknown as React.ComponentType<DataCellComponentProps<number>>, {
+    Sheet.col(Sheet.Text, {
       title: '总价',
       dataIndex: 'total',
       width: 100,

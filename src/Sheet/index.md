@@ -4,348 +4,283 @@ group:
   title: 数据展示
   order: 4
 title: Sheet
-subtitle: 可编辑表格
-description: 可编辑表格组件，支持数据验证、动态行操作和表单集成
+subtitle: 受控可编辑表格
+description: 受控可编辑表格；Sheet 负责单元格框架，组件只负责内容与值。
 ---
 
-# Sheet 可编辑表格
+# Sheet 受控可编辑表格
 
-可编辑表格组件，支持数据验证、动态行操作和表单集成。
+Sheet 是受控可编辑表格：
+
+- 行数据由 `value` / `onChange` 驱动，没有内部数据状态；
+- Sheet 负责单元格框架：内边距、对齐、选中/错误/保存中状态、校验；
+- 数据单元格只负责 `value` / `onChange` 的内容，不接收布局类名；
+- 只读展示和动作按钮使用 `render` 列；
+- 保存只有一条路径：`onRowChange`。
 
 ## 何时使用
 
-- 需要在一个表格中进行大量数据的编辑、新增和删除时。
-- 需要对表格行数据进行实时验证时。
-- 需要作为 Form 表单的一部分提交复杂数组数据时。
+- 需要在一个表格中编辑大量数据，同时保持统一的单元格布局；
+- 单元格内容需要自定义业务组件，但不希望每个组件自己处理 padding、对齐和错误状态；
+- 需要按行提交保存（`onRowChange`），并由调用方统一处理接口和版本。
+
+## 核心概念
+
+1. **Frame / Content 分离**：`td` 只提供单元格边界，`.ant-sheet-cell-content` 统一承担 padding、对齐和状态；组件只渲染内容。
+2. **受控数据列**：数据列是 `value` / `onChange` 的受控组件，Sheet 负责更新行数据、校验并触发 `onRowChange`。
+3. **列类型**：`data`（可编辑值）、`render`（只读展示/动作）、`operator`（操作列）。
+4. **单元格上下文**：`record`、`rowIndex`、`active`、`error`、`pending` 通过 `useSheetCell` 获取，不通过 props 透传。
+5. **Sheet.\* 控件**：`Sheet.Input` / `Sheet.Select` / `Sheet.DatePicker` 等默认 borderless、100% 宽，统一单元格内的控件外观。
+6. **单一保存路径**：单元格 `onChange` → Sheet 更新行 → `onRowChange` → 调用方保存。
 
 ## 代码演示
 
 ### 基础用法
 
-最简单的用法，支持输入文本和数字。通过 `createNewKey` 生成新行的唯一键。
+受控数据列配合 `Sheet.Input` / `Sheet.InputNumber`，使用 `Sheet.col` 获得类型推导。
 
 <code src="./demo/basic.tsx"></code>
 
 ### 自定义单元格
 
-支持使用 `Sheet.CheckBox` 等内置组件，也支持通过 `Sheet.col` 使用任意 Ant Design 组件（如 Select）。
+使用 `Sheet.Select` 等 Sheet 控件作为数据列，不需要自己处理单元格样式。
 
 <code src="./demo/custom-cell.tsx"></code>
 
 ### 所有输入组件
 
-展示如何在 Sheet 中使用所有 Ant Design 数据录入组件，包括 AutoComplete、Cascader、Checkbox、ColorPicker、DatePicker、Input、InputNumber、Mentions、Radio、Rate、Select、Slider、Switch、TimePicker、TreeSelect、Upload 等。
+展示各类输入组件在单元格中的用法。需要统一外观时优先使用 `Sheet.*` 控件。
 
 <code src="./demo/all-inputs.tsx"></code>
 
-### 单选框
-
-使用 `Sheet.Radio` 和 `Sheet.Radio.Group` 实现单选功能。
-
-<code src="./demo/radio.tsx"></code>
-
-### 复选框组
-
-使用 `Sheet.CheckBox.Group` 实现多选功能，适合权限配置等场景。
-
-<code src="./demo/checkbox-group.tsx"></code>
-
-### 新增行默认值
-
-通过 `generateRowValue` 函数为新增行设置默认值，可以复制上一行数据或根据逻辑计算。
-
-<code src="./demo/default-value.tsx"></code>
-
-### 数据验证
-
-配置 `rule` 实现单元格级别的数据验证，支持通过 ref 调用 `validate` 方法进行整体验证。
-
-<code src="./demo/validation.tsx"></code>
-
-### 空状态自定义
-
-通过 `renderEmpty` 自定义空表格时的显示内容。
-
-<code src="./demo/empty-state.tsx"></code>
-
-### 尺寸与对齐
-
-通过 `size` 属性控制表格尺寸，通过列的 `align` 属性控制单元格对齐方式。
-
-<code src="./demo/size-align.tsx"></code>
-
-### 操作列配置
-
-可以通过 `operatorColumn` 属性调整默认操作列的位置、标题、宽度。
-
-<code src="./demo/operator.tsx"></code>
-
-### 自定义操作列
-
-使用 `Sheet.operatorCol` 在列定义中添加自定义的操作列，实现复制、批量操作等功能。
-
-<code src="./demo/custom-operator-col.tsx"></code>
-
-### 表单集成
-
-使用 `Sheet.FormItem` 可以轻松集成到 Ant Design 的 Form 表单中，支持自动验证。
-
-<code src="./demo/form.tsx"></code>
-
 ### 行级事件
 
-通过 `onRowChange`、`onRowInsert`、`onRowDelete` 按行响应数据变化。`onRowChange` 会携带变化前后的整行数据，适合逐行调用保存接口；连续输入时建议在回调内按行防抖。
+`onRowChange` 拿到变化后的整行和变化前的行，适合按行防抖保存。
 
 <code src="./demo/row-events.tsx"></code>
 
 ### 透传 Table 属性
 
-Sheet 会把未占用的 antd `TableProps` 透传给底层 Table，例如 `scroll`、`pagination`、`onRow`、`loading`、`locale`、`sticky`、`rowClassName`、`rowSelection`、`expandable` 等。`dataSource`、`columns`、`rowKey`、`size`、`className`、`style`、`classNames`、`styles`、`prefixCls`、`onChange` 由 Sheet 接管。
-
-默认沿用 antd Table 的分页行为，需要关闭时传 `pagination={false}`。
+Sheet 将未占用的 `TableProps` 透传给底层 Table，例如 `scroll`、`pagination`、`onRow`、`loading`、`locale`。
 
 <code src="./demo/table-props.tsx"></code>
 
-### 行上下文
+### 单元格上下文
 
-单元格组件可通过 `useSheetRow`（或 `Sheet.useRow`）读取当前行的完整数据与索引，适合候选项依赖整行的复杂单元格。
+数据单元格通过 `useSheetCell` 读取当前行、行索引和单元格状态。
 
 <code src="./demo/complex-cell.tsx"></code>
+
+### 数据验证
+
+在数据列配置 `rule`，Sheet 负责校验、错误背景和 `SheetRef.validate()`。
+
+<code src="./demo/validation.tsx"></code>
+
+### 空状态
+
+通过 `renderEmpty` 自定义空表格内容。
+
+<code src="./demo/empty-state.tsx"></code>
+
+### 尺寸与对齐
+
+`size` 控制单元格内边距，列的 `align` 控制内容对齐。
+
+<code src="./demo/size-align.tsx"></code>
+
+### 操作列
+
+使用 `type: 'operator'` 的列渲染默认的插入/删除操作。
+
+<code src="./demo/operator.tsx"></code>
+
+### 自定义操作列
+
+操作列的 `render` 会收到当前行、行索引和行操作（`insertRow` / `deleteRow` / `updateCell`）。
+
+<code src="./demo/custom-operator-col.tsx"></code>
+
+### 表单集成
+
+使用 `Sheet.FormItem` 集成到 Ant Design Form。
+
+<code src="./demo/form.tsx"></code>
+
+### 其他输入组件
+
+- 单选：<code src="./demo/radio.tsx"></code>
+- 复选框组：<code src="./demo/checkbox-group.tsx"></code>
+- 新增行默认值：<code src="./demo/default-value.tsx"></code>
 
 ## API
 
 ### Sheet
 
-| 参数            | 说明                                                                   | 类型                                                                        | 默认值 | 版本 |
-| --------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------ | ---- |
-| className       | 自定义类名                                                             | `string`                                                                    | -      | -    |
-| classNames      | 自定义各部分类名                                                       | `TableProps['classNames']`                                                  | -      | -    |
-| columns         | 表格列配置，建议配合 `Sheet.col` 和 `Sheet.operatorCol` 使用           | `ColumnType<RecordType>[]`                                                  | -      | -    |
-| createNewKey    | 生成新行唯一键的函数                                                   | `(opt: GenerateRowValueOptions, value: RecordType[]) => RecordType[RowKey]` | -      | -    |
-| defaultValue    | 默认表格数据（非受控模式）                                             | `RecordType[]`                                                              | `[]`   | -    |
-| onChange        | 数据变化时的回调（全量数据）                                           | `(value: RecordType[]) => void`                                             | -      | -    |
-| onRowChange     | 行内数据变化时触发；输入类组件每次输入都会触发，按行请求接口时建议防抖 | `(record: RecordType, prevRecord: RecordType, index: number) => void`       | -      | -    |
-| onRowDelete     | 删除行时触发                                                           | `(record: RecordType, index: number) => void`                               | -      | -    |
-| onRowInsert     | 新增行时触发                                                           | `(record: RecordType, index: number) => void`                               | -      | -    |
-| operatorColumn  | 配置默认的操作列（最右侧或最左侧）                                     | `OperatorColumnConfig`                                                      | -      | -    |
-| prefixCls       | 自定义前缀类名                                                         | `string`                                                                    | -      | -    |
-| ref             | 组件引用，可调用 `insertRow`、`deleteRow`、`validate` 等方法           | `React.Ref<SheetRef<RecordType>>`                                           | -      | -    |
-| renderEmpty     | 自定义空状态渲染                                                       | `(props: EmptyProps) => React.ReactNode`                                    | -      | -    |
-| rowKey          | 数据项的唯一标识字段                                                   | `string`                                                                    | -      | -    |
-| size            | 表格尺寸                                                               | `'large' \| 'middle' \| 'small'`                                            | -      | -    |
-| style           | 自定义样式                                                             | `React.CSSProperties`                                                       | -      | -    |
-| styles          | 自定义各部分样式                                                       | `TableProps['styles']`                                                      | -      | -    |
-| validateTooltip | 验证错误提示的配置，`false` 表示不显示 Tooltip                         | `boolean \| Omit<TooltipProps, 'open' \| 'title'>`                          | -      | -    |
-| value           | 表格数据（受控模式）                                                   | `RecordType[]`                                                              | -      | -    |
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| value | 受控行数据 | `RecordType[]` | `[]` |
+| onChange | 行数据变化回调 | `(value: RecordType[]) => void` | - |
+| columns | 列配置 | `ColumnType<RecordType>[]` | - |
+| rowKey | 行唯一标识字段 | `keyof RecordType` | - |
+| createNewKey | 新增行的唯一键生成函数 | `(opts, value) => RecordType[RowKey]` | - |
+| onRowChange | 行数据变化时触发，适合按行保存 | `(record, prevRecord, index) => void` | - |
+| onRowInsert | 新增行时触发 | `(record, index) => void` | - |
+| onRowDelete | 删除行时触发 | `(record, index) => void` | - |
+| cellState | 保存层向单元格注入 pending/error 状态 | `(record, columnKey) => { pending?, error? }` | - |
+| renderEmpty | 自定义空状态 | `(props: { insertRow: () => void }) => ReactNode` | - |
+| validateTooltip | 错误 Tooltip 配置 | `boolean \| TooltipProps` | - |
+| size | 表格尺寸 | `'small' \| 'middle' \| 'large'` | - |
+| className / style / classNames / styles | 表格类名与样式 | 同 antd Table | - |
+| prefixCls | 自定义前缀 | `string` | - |
+| ref | 表格引用，支持 `insertRow` / `deleteRow` / `validate` | `SheetRef` | - |
 
-> 除上表参数外，Sheet 支持透传 antd `TableProps`（类型为 `SheetTableProps`），已排除 `columns`、`dataSource`、`rowKey`、`size`、`className`、`style`、`classNames`、`styles`、`prefixCls`、`onChange`。常用透传属性包括 `scroll`、`pagination`、`onRow`、`loading`、`locale`、`sticky`、`rowClassName`、`rowSelection`、`expandable`、`virtual`。
+> 除上表参数外，Sheet 支持透传 antd `TableProps`（已排除 `columns`、`dataSource`、`rowKey`、`size`、`className`、`style`、`classNames`、`styles`、`prefixCls`、`onChange`）。
 
-### Sheet.useRow
+### 列类型
 
-在单元格组件内读取当前行的完整数据与索引。也可以从包入口具名导入 `useSheetRow`。
+#### 数据列（data）
 
-```typescript
-const { record, rowIndex } = Sheet.useRow<RecordType>();
-```
-
-| 返回值   | 说明           | 类型         |
-| -------- | -------------- | ------------ |
-| record   | 当前行完整数据 | `RecordType` |
-| rowIndex | 当前行索引     | `number`     |
-
-### 单元格组件 props
-
-通过 `Sheet.col` 传入的 `Component` 会接收以下 props：
-
-| 参数      | 说明                                   | 类型                              |
-| --------- | -------------------------------------- | --------------------------------- |
-| className | 单元格类名                             | `string`                          |
-| onChange  | 单元格值变化回调，清空时以 `undefined` | `(value: T \| undefined) => void` |
-| value     | 单元格值                               | `T`                               |
-
-行上下文通过 `Sheet.useRow` 获取，不会作为 props 传入，避免被转发到 DOM。
-
-### Sheet.col (Data Column Helper)
-
-用于定义数据列的辅助函数，推荐使用以获得更好的类型推导。
-
-```typescript
-Sheet.col(Component, options);
-```
-
-| 参数      | 说明                                   | 类型                  | 默认值 |
-| --------- | -------------------------------------- | --------------------- | ------ |
-| Component | 单元格渲染/编辑组件 (如 `Sheet.Input`) | `React.ComponentType` | -      |
-| options   | 列配置项                               | `DataColumnType`      | -      |
-
-**不使用 Sheet.col 的简写方式：**
-
-如果不需要自定义组件，可以直接定义列配置（默认使用 `Sheet.Text` 组件作为只读展示）：
-
-```typescript
-const columns: ColumnType<User>[] = [
-  {
-    title: '姓名',
-    dataIndex: 'name',
-    width: 200,
-    rule: { required: true, message: '请输入姓名' },
-  },
-  // 等同于
-  Sheet.col(Sheet.Text, {
-    title: '姓名',
-    dataIndex: 'name',
-    width: 200,
-    rule: { required: true, message: '请输入姓名' },
-  }),
-];
-```
-
-**options 配置项:**
-
-| 参数             | 说明                                                      | 类型                                                          | 默认值                |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------- | --------------------- |
-| align            | 单元格对齐方式，支持 `[水平对齐, 垂直对齐]` 形式          | `'start' \| 'center' \| 'end' \| [Align, Align]`              | `['start', 'center']` |
-| componentProps   | 传递给 Component 的属性（自动排除 `value` 和 `onChange`） | `object`                                                      | -                     |
-| dataIndex        | 数据字段名                                                | `string`                                                      | -                     |
-| fixed            | 列是否固定                                                | `'left' \| 'right' \| boolean`                                | -                     |
-| generateRowValue | 新增行时该列的默认值生成函数                              | `(opts: GenerateRowValueOptions, value: RecordType[]) => any` | -                     |
-| key              | 列的唯一标识                                              | `string`                                                      | -                     |
-| layout           | 单元格布局模式                                            | `'block' \| 'inline' \| 'w-full' \| 'h-full'`                 | `'block'`             |
-| minWidth         | 列最小宽度                                                | `number \| string`                                            | -                     |
-| rule             | 校验规则（基于 async-validator）                          | `Rule`                                                        | -                     |
-| title            | 列标题                                                    | `ReactNode`                                                   | -                     |
-| width            | 列宽                                                      | `number \| string`                                            | -                     |
-
-### Sheet.operatorCol (Operator Column Helper)
-
-用于定义操作列的辅助函数，操作列组件会接收特殊的 props。
-
-```typescript
-Sheet.operatorCol(Component, options);
-```
-
-| 参数      | 说明                                                    | 类型                  | 默认值 |
-| --------- | ------------------------------------------------------- | --------------------- | ------ |
-| Component | 操作列组件 (接收 `onInsertRow`, `onDeleteRow` 等 props) | `React.ComponentType` | -      |
-| options   | 列配置项                                                | `OperatorColumnType`  | -      |
-
-**Component 会接收的 props (OperatorCellComponentProps):**
-
-| 参数         | 说明                                                         | 类型                                                          |
-| ------------ | ------------------------------------------------------------ | ------------------------------------------------------------- |
-| className    | 样式类名                                                     | `string`                                                      |
-| index        | 当前行索引                                                   | `number`                                                      |
-| onDeleteRow  | 删除行的回调函数                                             | `(index: number) => void`                                     |
-| onInsertRow  | 插入行的回调函数，`prev` 为插入位置（`null` 表示在末尾插入） | `(prev: number \| null, value?: Partial<RecordType>) => void` |
-| onUpdateCell | 更新当前行数据的回调函数                                     | `(index: number, data: Partial<RecordType>) => void`          |
-| value        | 当前行的完整数据                                             | `RecordType`                                                  |
-
-**options 配置项:**
-
-| 参数             | 说明                                             | 类型                                                          | 默认值                |
-| ---------------- | ------------------------------------------------ | ------------------------------------------------------------- | --------------------- |
-| align            | 单元格对齐方式，支持 `[水平对齐, 垂直对齐]` 形式 | `'start' \| 'center' \| 'end' \| [Align, Align]`              | `['start', 'center']` |
-| componentProps   | 传递给 Component 的操作列专属属性                | `object`                                                      | -                     |
-| fixed            | 列是否固定                                       | `'left' \| 'right' \| boolean`                                | -                     |
-| generateRowValue | 新增行时该列的默认值生成函数                     | `(opts: GenerateRowValueOptions, value: RecordType[]) => any` | -                     |
-| key              | 列的唯一标识                                     | `string`                                                      | -                     |
-| layout           | 单元格布局模式                                   | `'block' \| 'inline' \| 'w-full' \| 'h-full'`                 | `'block'`             |
-| minWidth         | 列最小宽度                                       | `number \| string`                                            | -                     |
-| title            | 列标题                                           | `ReactNode`                                                   | -                     |
-| width            | 列宽                                             | `number \| string`                                            | -                     |
-
-### Sheet.FormItem
-
-用于在 Form 中使用的包装组件，Props 继承自 `Form.Item` 和 `Sheet`（除了 `defaultValue`）。
-
-| 参数                 | 说明                                   | 类型         | 默认值 |
-| -------------------- | -------------------------------------- | ------------ | ------ |
-| dependencies         | 依赖字段（Form.Item 的依赖字段）       | `NamePath[]` | -      |
-| name                 | 表单字段名                             | `NamePath`   | -      |
-| validateErrorMessage | 整体验证失败时的错误提示（可选）       | `string`     | -      |
-| ...                  | 其他 Sheet 属性（除了 `defaultValue`） | `SheetProps` | -      |
-
-**注意：**
-
-- 不支持 `defaultValue` 属性，请使用 `Form` 的 `initialValues` 设置初始值
-- 不需要配置 `rules` 属性，验证逻辑由 Sheet 内部的列配置 `rule` 处理
-- `validateErrorMessage` 用于在整个 Sheet 验证失败时显示的统一提示信息
-
-### SheetRef 方法
-
-通过 ref 可以调用以下方法：
-
-| 方法名    | 说明             | 类型                          |
-| --------- | ---------------- | ----------------------------- |
-| insertRow | 在指定位置插入行 | `(index: number) => void`     |
-| deleteRow | 删除指定行       | `(index: number) => void`     |
-| validate  | 验证所有数据     | `() => Promise<RecordType[]>` |
-
-```typescript
-const sheetRef = useRef<SheetRef<User>>(null);
-
-// 在第0行前插入
-sheetRef.current?.insertRow(0);
-
-// 删除第1行
-sheetRef.current?.deleteRow(1);
-
-// 验证数据
-try {
-  const validData = await sheetRef.current?.validate();
-  console.log('验证通过', validData);
-} catch (error) {
-  console.error('验证失败', error);
+```ts
+{
+  type?: 'data';
+  key?: string;
+  dataIndex: keyof RecordType;
+  Component?: React.ComponentType<SheetDataCellProps<Value>>;
+  componentProps?: ...;
+  rule?: Rule;
+  generateRowValue?: (opts, value) => Value;
+  title?: ReactNode;
+  width?: number;
+  minWidth?: number;
+  fixed?: 'left' | 'right' | boolean;
+  align?: 'start' | 'center' | 'end' | [Align, Align];
 }
 ```
 
-### OperatorColumnConfig
+- 不传 `Component` 时默认使用 `Sheet.Text` 只读展示；
+- 数据列只接收 `value` / `onChange`，不接收布局 `className`；
+- 嵌套字段请先映射为扁平编辑行，Sheet 不内置路径语法。
 
-配置默认操作列的选项。
+#### 渲染列（render）
 
-| 参数     | 说明                 | 类型                                                     | 默认值    |
-| -------- | -------------------- | -------------------------------------------------------- | --------- |
-| position | 操作列位置           | `'left' \| 'right'`                                      | `'right'` |
-| title    | 列标题               | `ReactNode`                                              | -         |
-| width    | 列宽                 | `number`                                                 | `60`      |
-| render   | 自定义渲染操作列内容 | `(record: RecordType, index: number) => React.ReactNode` | -         |
+```ts
+{
+  type: 'render';
+  key: string;
+  render: (record: RecordType, rowIndex: number) => ReactNode;
+  title?: ReactNode;
+  width?: number;
+  minWidth?: number;
+  fixed?: 'left' | 'right' | boolean;
+  align?: ...;
+}
+```
 
-### EmptyProps
+用于只读展示、Tag、按钮和确认动作；不参与 `value/onChange` 与 `onRowChange`。
 
-空状态组件接收的属性。
+#### 操作列（operator）
 
-| 参数      | 说明               | 类型         |
-| --------- | ------------------ | ------------ |
-| insertRow | 插入新行的回调函数 | `() => void` |
+```ts
+{
+  type: 'operator';
+  key: string;
+  render?: (
+    record: RecordType,
+    rowIndex: number,
+    actions: {
+      insertRow: (prevIndex: number | null, value?: Partial<RecordType>) => void;
+      deleteRow: (index: number) => void;
+      updateCell: (index: number, data: Partial<RecordType>) => void;
+    },
+  ) => ReactNode;
+}
+```
 
-### GenerateRowValueOptions
+不传 `render` 时渲染默认的插入/删除按钮。
 
-新增行时传递给 `generateRowValue` 和 `createNewKey` 的参数。
+### Sheet.col
 
-| 参数      | 说明         | 类型                      |
-| --------- | ------------ | ------------------------- |
-| index     | 新行的索引   | `number`                  |
-| nextIndex | 下一行的索引 | `number \| undefined`     |
-| nextValue | 下一行的数据 | `RecordType \| undefined` |
-| prevIndex | 上一行的索引 | `number \| undefined`     |
-| prevValue | 上一行的数据 | `RecordType \| undefined` |
+数据列的类型推导 helper：
 
-### Rule
+```ts
+Sheet.col(Component, options);
+```
 
-验证规则类型，基于 [async-validator](https://github.com/yiminghe/async-validator) 库。
+```tsx
+Sheet.col(Sheet.Select<string>, {
+  title: '状态',
+  dataIndex: 'status',
+  componentProps: { options },
+});
+```
 
-常用配置项：
+### 数据单元格契约
 
-| 参数      | 说明                                     | 类型                                                  |
-| --------- | ---------------------------------------- | ----------------------------------------------------- |
-| message   | 验证失败时的错误提示                     | `string`                                              |
-| min       | 最小值（数字）或最小长度（字符串、数组） | `number`                                              |
-| max       | 最大值（数字）或最大长度（字符串、数组） | `number`                                              |
-| pattern   | 正则表达式验证                           | `RegExp`                                              |
-| required  | 是否必填                                 | `boolean`                                             |
-| type      | 数据类型                                 | `'string' \| 'number' \| 'boolean' \| 'email' \| ...` |
-| validator | 自定义验证函数                           | `(rule, value) => Promise<void> \| void`              |
+```ts
+interface SheetDataCellProps<Value> {
+  value?: Value;
+  onChange?: (value: Value | undefined) => void;
+}
+```
 
-### Sheet.extractInnerLayoutClasses
+- Sheet 总是传入 `value` / `onChange`；类型上可选，便于兼容裸 antd 控件；
+- 组件只渲染内容；padding、对齐、active/error 由 Sheet 的单元格框架负责；
+- 不要在组件根节点上挂 Sheet 的布局类名。
 
-工具函数，用于自定义组件中分离内部布局类名。
+### 单元格上下文
+
+```ts
+const { record, rowIndex, active, error, pending } = useSheetCell<RecordType>();
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| record | 当前行完整数据 |
+| rowIndex | 当前行在完整 `value` 中的索引 |
+| active | 当前单元格是否处于选中/编辑状态 |
+| error | 校验或保存错误 |
+| pending | 保存中状态（由 `cellState` 注入） |
+
+### Sheet.\* 控件
+
+| 组件 | 说明 |
+| --- | --- |
+| `Sheet.Input` | 单行输入，borderless、100% 宽 |
+| `Sheet.InputNumber` | 数字输入 |
+| `Sheet.Select` | 选择器，默认 borderless、100% 宽 |
+| `Sheet.DatePicker` | 日期选择器，默认 borderless、100% 宽 |
+| `Sheet.CheckBox` / `Sheet.CheckBox.Group` | 复选框/复选组 |
+| `Sheet.Switch` | 开关 |
+| `Sheet.Radio` / `Sheet.Radio.Group` | 单选/单选组 |
+| `Sheet.Slider` | 滑动输入 |
+| `Sheet.Text` | 只读文本 |
+
+使用裸 antd 控件时，需要自行 `variant="borderless"` 并处理宽度；推荐优先使用 Sheet.\* 控件。
+
+### Sheet.FormItem
+
+集成 Ant Design Form：
+
+```tsx
+<Sheet.FormItem name="items" rowKey="id" columns={columns} createNewKey={...}>
+```
+
+Props 继承自 `Form.Item`（除 `rules`）和 `Sheet`。
+
+### SheetRef
+
+```ts
+interface SheetRef<RecordType> {
+  insertRow(index: number): void;
+  deleteRow(index: number): void;
+  validate(): Promise<RecordType[]>;
+}
+```
+
+### 保存约定
+
+- 数据列 `onChange` 只改行数据，不直接调接口；
+- `onRowChange` 负责触发保存，调用方自行防抖、diff 和提交；
+- 保存中通过 `cellState` 设置 `pending`，失败设置 `error`；
+- 动作单元格使用 `type: 'render'`，按钮直接调用对应接口，不参与 `onRowChange`。

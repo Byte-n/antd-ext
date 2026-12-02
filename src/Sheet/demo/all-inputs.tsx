@@ -3,11 +3,9 @@ import {
   AutoComplete,
   Cascader,
   ColorPicker,
-  DatePicker,
   Divider,
   Mentions,
   Rate,
-  Select,
   TimePicker,
   TreeSelect,
   Typography,
@@ -163,10 +161,11 @@ const AllInputsDemo = () => {
         placeholder: '请输入姓名',
       },
     }),
-    Sheet.col(Mentions, {
+    {
       title: 'Mentions 提及',
       dataIndex: 'mentions',
       width: 200,
+      Component: Mentions as unknown as React.ComponentType<any>,
       componentProps: {
         options: [
           { value: '张三', label: '张三' },
@@ -175,15 +174,14 @@ const AllInputsDemo = () => {
         ],
         placeholder: '输入 @ 提及',
       },
-    }),
+    },
   ];
   // 选择类列
   const selectColumns: ColumnType<SelectData>[] = [
-    Sheet.col(Select<string>, {
+    Sheet.col(Sheet.Select<string>, {
       title: 'Select 选择器',
       dataIndex: 'select',
       width: 200,
-      layout: 'block',
       componentProps: {
         options: [
           { label: '选项一', value: 'option1' },
@@ -261,7 +259,7 @@ const AllInputsDemo = () => {
 
   // 日期时间类列
   const dateTimeColumns: ColumnType<DateTimeData>[] = [
-    Sheet.col(DatePicker, {
+    Sheet.col(Sheet.DatePicker, {
       title: 'DatePicker 日期选择框',
       dataIndex: 'datePicker',
       width: 250,
@@ -286,22 +284,20 @@ const AllInputsDemo = () => {
       dataIndex: 'checkbox',
       width: 150,
       align: 'center',
-      layout: 'inline'
     }),
     Sheet.col(Sheet.Switch, {
       title: 'Switch 开关',
       dataIndex: 'switch',
       width: 150,
       align: ['center', 'center'],
-      layout: 'inline',
     }),
-    Sheet.col(Rate, {
+    {
       title: 'Rate 评分',
       dataIndex: 'rate',
       width: 200,
       align: 'center',
-      layout: 'inline',
-    }),
+      Component: Rate as unknown as React.ComponentType<any>,
+    },
   ];
 
   // 选项组类列
@@ -360,7 +356,6 @@ const AllInputsDemo = () => {
       title: 'Slider 滑动输入条',
       dataIndex: 'slider',
       width: 250,
-      layout: 'w-full',
       componentProps: {
         min: 0,
         max: 100,

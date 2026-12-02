@@ -1,5 +1,4 @@
 import Sheet, { ColumnType } from '@byte.n/antd-ext/Sheet';
-import { Select } from 'antd';
 import React, { useState } from 'react';
 
 interface Task {
@@ -28,7 +27,7 @@ const CustomCellDemo = () => {
       width: 80,
       align: 'center',
     }),
-    Sheet.col(Select<string>, {
+    Sheet.col(Sheet.Select<string>, {
       title: '类别',
       dataIndex: 'category',
       width: 150,

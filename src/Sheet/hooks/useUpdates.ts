@@ -1,14 +1,8 @@
 import { useMemoizedFn } from 'ahooks';
 import type { AnyObject } from 'antd/es/_util/type';
-import { ColumnType, DataColumnType } from '../index';
+import type { ColumnType, DataColumnType, GenerateRowValueOptions } from '../types';
 
-export interface GenerateRowValueOptions<RecordType = AnyObject> {
-  prevValue?: RecordType;
-  prevIndex?: number;
-  index: number;
-  nextValue?: RecordType;
-  nextIndex?: number;
-}
+export type { GenerateRowValueOptions };
 
 export interface UseUpdatesParams<
   RecordType extends AnyObject = AnyObject,
@@ -60,25 +54,25 @@ export function useUpdates<
 
   const insertRow = useMemoizedFn((prevIndex: number | null, v?: Partial<RecordType>) => {
     const curIdx = prevIndex === null ? 0 : prevIndex + 1;
-    const opts: GenerateRowValueOptions = {
-      index: curIdx,
-    };
+    const opts: GenerateRowValueOptions<RecordType> = { index: curIdx };
     if (prevIndex !== null) {
       opts.prevIndex = prevIndex;
-      opts.prevValue = value[opts.prevIndex];
+      opts.prevValue = value[prevIndex];
     }
-    if (curIdx + 1 < columns.length - 1) {
+    if (curIdx + 1 < value.length) {
       opts.nextIndex = curIdx + 1;
-      opts.nextValue = value[opts.nextIndex];
+      opts.nextValue = value[curIdx + 1];
     }
 
-    const emptyRow: AnyObject = {
+    const emptyRow: Record<string, unknown> = {
       [rowKey]: createNewKey(opts, value),
     };
 
     columns.forEach((column) => {
-      if (column.generateRowValue && (column as DataColumnType<any, any>).dataIndex) {
-        emptyRow[(column as DataColumnType<any, any>).dataIndex] = column.generateRowValue(opts, value);
+      if ('dataIndex' in column && column.generateRowValue) {
+        emptyRow[column.dataIndex as string] = (
+          column as DataColumnType<RecordType, keyof RecordType>
+        ).generateRowValue?.(opts, value);
       }
     });
 
@@ -102,7 +96,7 @@ export function useUpdates<
   return {
     updateCellByKey,
     updateCell,
-    insertRow: insertRow,
+    insertRow,
     deleteRow,
   };
 }

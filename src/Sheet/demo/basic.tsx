@@ -41,7 +41,7 @@ const BasicDemo = () => {
     <div>
       <Sheet<User>
         rowKey="id"
-        size='small'
+        size="small"
         columns={columns}
         value={data}
         onChange={setData}

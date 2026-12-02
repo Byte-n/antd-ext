@@ -1,20 +1,14 @@
-import { DataCellComponentProps } from '@byte.n/antd-ext/Sheet/components/DataCell';
-import { Slider as AntdSlider, SliderSingleProps as AntdSliderProps } from 'antd';
+import type { SliderSingleProps as AntdSliderProps } from 'antd';
+import { Slider as AntdSlider } from 'antd';
 import React from 'react';
-import { extractInnerLayoutClasses } from '@byte.n/antd-ext/Sheet/utils/extractInnerLayoutClasses';
+import type { SheetDataCellProps } from '../../types';
 
-type TV = number | number[];
+type TV = number;
 
 export interface SliderProps<T extends TV = TV>
-  extends DataCellComponentProps<T>,
-    Omit<AntdSliderProps, keyof DataCellComponentProps> {}
+  extends SheetDataCellProps<T>,
+    Omit<AntdSliderProps, keyof SheetDataCellProps> {}
 
-export default function <T extends TV = TV>(props: SliderProps<T>) {
-  const { className, style } = props;
-  const [wrapper, inner] = extractInnerLayoutClasses(className);
-  return (
-    <span className={wrapper}>
-      <AntdSlider {...(props as any)} className={inner} style={{ margin: 0, ...style }} />
-    </span>
-  );
+export default function <T extends TV = TV>({ value, onChange, style, ...rest }: SliderProps<T>) {
+  return <AntdSlider {...rest} value={value} onChange={(v) => onChange?.(v as T)} style={{ margin: 0, ...style }} />;
 }

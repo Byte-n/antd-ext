@@ -1,23 +1,12 @@
-import { DataCellComponentProps } from '@byte.n/antd-ext/Sheet/components/DataCell';
-import { Switch as AntdSwitch, SwitchProps as AntdSwitchProps } from 'antd';
+import type { SwitchProps as AntdSwitchProps } from 'antd';
+import { Switch as AntdSwitch } from 'antd';
 import React from 'react';
-import { extractInnerLayoutClasses } from '@byte.n/antd-ext/Sheet/utils/extractInnerLayoutClasses';
+import type { SheetDataCellProps } from '../../types';
 
 export interface SwitchProps
-  extends DataCellComponentProps<boolean>,
-    Omit<AntdSwitchProps, 'checked' | 'defaultChecked' | keyof DataCellComponentProps> {}
+  extends SheetDataCellProps<boolean>,
+    Omit<AntdSwitchProps, 'checked' | 'defaultChecked' | keyof SheetDataCellProps> {}
 
-export default function Switch(props: SwitchProps) {
-  const { className, value, onChange, ...rest } = props;
-  const [wrapper, inner] = extractInnerLayoutClasses(className);
-  return (
-    <span className={wrapper}>
-      <AntdSwitch
-        {...rest}
-        checked={Boolean(value)}
-        onChange={(checked) => onChange?.(checked)}
-        className={inner}
-      />
-    </span>
-  );
+export default function Switch({ value, onChange, ...rest }: SwitchProps) {
+  return <AntdSwitch {...rest} checked={Boolean(value)} onChange={(checked) => onChange?.(checked)} />;
 }

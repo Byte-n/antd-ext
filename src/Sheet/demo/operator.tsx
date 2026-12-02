@@ -14,6 +14,7 @@ const OperatorDemo = () => {
   ]);
 
   const columns: ColumnType<User>[] = [
+    { type: 'operator', key: 'operator', title: '操作', width: 100 },
     Sheet.col(Sheet.Input, {
       title: '姓名',
       dataIndex: 'name',
@@ -34,11 +35,6 @@ const OperatorDemo = () => {
       value={data}
       onChange={setData}
       createNewKey={() => Date.now().toString()}
-      operatorColumn={{
-        position: 'left',
-        title: '操作',
-        width: 100,
-      }}
     />
   );
 };

@@ -1,9 +1,9 @@
 export { default as ConfirmButton, type ConfirmButtonProps } from './ConfirmButton';
 export {
   default as EnhancedApp,
+  useAsyncModalRender,
   type EnhancedAppContext,
   type EnhancedAppProps,
-  useAsyncModalRender,
 } from './EnhancedApp';
 export { default as EnhancedInput, type EnhancedInputProps } from './EnhancedInput';
 export { default as EnhancedSelect, type EnhancedSelectProps } from './EnhancedSelect';

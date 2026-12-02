@@ -2,7 +2,7 @@ import Schema, { ValidateError } from '@rc-component/async-validator';
 import { Rule } from '@rc-component/async-validator/es';
 import { AsyncValidationError } from '@rc-component/async-validator/es/util';
 import type { AnyObject } from 'antd/es/_util/type';
-import { ColumnType, DataColumnType } from '../index';
+import type { ColumnType, DataColumnType } from '../types';
 
 export interface ValidateDataParams<RecordType extends AnyObject = AnyObject> {
   newValue: RecordType[];
