@@ -1,5 +1,5 @@
 import Sheet, { type ColumnType, type DataColumnType } from '@byte.n/antd-ext/Sheet';
-import { AutoComplete, Cascader, ColorPicker, Divider, Mentions, Rate, TimePicker, TreeSelect, Typography } from 'antd';
+import { Divider, Typography } from 'antd';
 import type { AnyObject } from 'antd/es/_util/type';
 import type { Color } from 'antd/es/color-picker';
 import React, { useState } from 'react';
@@ -152,7 +152,7 @@ const AllInputsDemo = () => {
         placeholder: '请输入数字',
       },
     }),
-    cell(AutoComplete, {
+    cell(Sheet.AutoComplete, {
       title: 'AutoComplete 自动完成',
       dataIndex: 'autoComplete',
       width: 200,
@@ -161,7 +161,7 @@ const AllInputsDemo = () => {
         placeholder: '请输入姓名',
       },
     }),
-    cell(Mentions, {
+    cell(Sheet.Mentions, {
       title: 'Mentions 提及',
       dataIndex: 'mentions',
       width: 200,
@@ -190,7 +190,7 @@ const AllInputsDemo = () => {
         placeholder: '请选择',
       },
     }),
-    cell(Cascader<any>, {
+    cell(Sheet.Cascader, {
       title: 'Cascader 级联选择',
       dataIndex: 'cascader',
       width: 250,
@@ -228,7 +228,7 @@ const AllInputsDemo = () => {
         placeholder: '请选择地区',
       },
     }),
-    cell(TreeSelect<string>, {
+    cell(Sheet.TreeSelect<string>, {
       title: 'TreeSelect 树选择',
       dataIndex: 'treeSelect',
       width: 200,
@@ -266,7 +266,7 @@ const AllInputsDemo = () => {
         placeholder: '请选择日期',
       },
     }),
-    cell(TimePicker as any, {
+    cell(Sheet.TimePicker, {
       title: 'TimePicker 时间选择框',
       dataIndex: 'timePicker',
       width: 250,
@@ -290,7 +290,7 @@ const AllInputsDemo = () => {
       width: 150,
       align: ['center', 'center'],
     }),
-    cell(Rate, {
+    cell(Sheet.Rate, {
       title: 'Rate 评分',
       dataIndex: 'rate',
       width: 200,
@@ -342,7 +342,7 @@ const AllInputsDemo = () => {
 
   // 特殊类列
   const specialColumns: ColumnType<SpecialData>[] = [
-    cell(ColorPicker as any, {
+    cell(Sheet.ColorPicker, {
       title: 'ColorPicker 颜色选择器',
       dataIndex: 'colorPicker',
       width: 250,

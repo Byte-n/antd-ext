@@ -1,10 +1,17 @@
+export { default as AutoComplete } from './AutoComplete';
+export { default as Cascader } from './Cascader';
 export { default as CheckBox } from './CheckBox';
+export { default as ColorPicker } from './ColorPicker';
 export { default as DatePicker } from './DatePicker';
 export { default as FormItem } from './FormItem';
 export { default as Input } from './Input';
 export { default as InputNumber } from './InputNumber';
+export { default as Mentions } from './Mentions';
 export { default as Radio } from './Radio';
+export { default as Rate } from './Rate';
 export { default as Select } from './Select';
 export { default as Slider } from './Slider';
 export { default as Switch } from './Switch';
 export { default as Text } from './Text';
+export { default as TimePicker } from './TimePicker';
+export { default as TreeSelect } from './TreeSelect';

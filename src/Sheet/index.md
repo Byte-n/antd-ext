@@ -245,15 +245,22 @@ const { record, rowIndex, active, error } = useSheetCell<RecordType>();
 
 | 组件                                      | 说明                                 |
 | ----------------------------------------- | ------------------------------------ |
+| `Sheet.AutoComplete`                      | 自动完成，默认 borderless、100% 宽   |
+| `Sheet.Cascader`                          | 级联选择，默认 borderless、100% 宽   |
+| `Sheet.CheckBox` / `Sheet.CheckBox.Group` | 复选框/复选组                        |
+| `Sheet.ColorPicker`                       | 颜色选择器，无边框、100% 宽          |
+| `Sheet.DatePicker`                        | 日期选择器，默认 borderless、100% 宽 |
 | `Sheet.Input`                             | 单行输入，borderless、100% 宽        |
 | `Sheet.InputNumber`                       | 数字输入                             |
-| `Sheet.Select`                            | 选择器，默认 borderless、100% 宽     |
-| `Sheet.DatePicker`                        | 日期选择器，默认 borderless、100% 宽 |
-| `Sheet.CheckBox` / `Sheet.CheckBox.Group` | 复选框/复选组                        |
-| `Sheet.Switch`                            | 开关                                 |
+| `Sheet.Mentions`                          | 提及，默认 borderless、100% 宽       |
 | `Sheet.Radio` / `Sheet.Radio.Group`       | 单选/单选组                          |
+| `Sheet.Rate`                              | 评分                                 |
+| `Sheet.Select`                            | 选择器，默认 borderless、100% 宽     |
 | `Sheet.Slider`                            | 滑动输入                             |
+| `Sheet.Switch`                            | 开关                                 |
 | `Sheet.Text`                              | 只读文本                             |
+| `Sheet.TimePicker`                        | 时间选择器，默认 borderless、100% 宽 |
+| `Sheet.TreeSelect`                        | 树选择，默认 borderless、100% 宽     |
 
 使用裸 antd 控件时，需要自行 `variant="borderless"` 并处理宽度；推荐优先使用 Sheet.\* 控件。
 
