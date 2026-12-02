@@ -19,6 +19,12 @@ export interface UseUpdatesParams<
   rowKey: RowKey;
   createNewKey: (opt: GenerateRowValueOptions<RecordType>, value: RecordType[]) => RecordType[RowKey];
   change: (newValue: RecordType[]) => void;
+  /** 行内数据发生变化时触发，record 为变化后的行，prevRecord 为变化前的行 */
+  onRowChange?: (record: RecordType, prevRecord: RecordType, index: number) => void;
+  /** 新增行时触发 */
+  onRowInsert?: (record: RecordType, index: number) => void;
+  /** 删除行时触发 */
+  onRowDelete?: (record: RecordType, index: number) => void;
 }
 
 export interface UseUpdatesReturn<RecordType extends AnyObject = AnyObject> {
@@ -32,18 +38,24 @@ export function useUpdates<
   RecordType extends AnyObject = AnyObject,
   RowKey extends keyof RecordType = keyof RecordType,
 >(params: UseUpdatesParams<RecordType, RowKey>): UseUpdatesReturn<RecordType> {
-  const { value, columns, rowKey, createNewKey, change } = params;
+  const { value, columns, rowKey, createNewKey, change, onRowChange, onRowInsert, onRowDelete } = params;
 
   const updateCellByKey = useMemoizedFn((idx: number, key: keyof RecordType, v: any) => {
+    const prevRecord = value[idx];
+    const nextRecord = { ...prevRecord, [key]: v };
     const newValue = [...value];
-    newValue[idx] = { ...newValue[idx], [key]: v };
+    newValue[idx] = nextRecord;
     change(newValue);
+    onRowChange?.(nextRecord, prevRecord, idx);
   });
 
   const updateCell = useMemoizedFn((idx: number, obj: Partial<RecordType>) => {
+    const prevRecord = value[idx];
+    const nextRecord = { ...prevRecord, ...obj };
     const newValue = [...value];
-    newValue[idx] = { ...newValue[idx], ...obj };
+    newValue[idx] = nextRecord;
     change(newValue);
+    onRowChange?.(nextRecord, prevRecord, idx);
   });
 
   const insertRow = useMemoizedFn((prevIndex: number | null, v?: Partial<RecordType>) => {
@@ -70,17 +82,22 @@ export function useUpdates<
       }
     });
 
+    const newRow = { ...emptyRow, ...(v as RecordType) } as RecordType;
     const newValue = [...value];
-    newValue.splice(curIdx, 0, { ...emptyRow, ...(v as RecordType) });
+    newValue.splice(curIdx, 0, newRow);
     change(newValue);
+    onRowInsert?.(newRow, curIdx);
   });
 
   const deleteRow = useMemoizedFn((index: number) => {
+    const removed = value[index];
     const newValue = [...value];
     newValue.splice(index, 1);
     change(newValue);
+    if (removed !== undefined) {
+      onRowDelete?.(removed, index);
+    }
   });
-
 
   return {
     updateCellByKey,

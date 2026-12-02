@@ -72,6 +72,30 @@ interface BaseSheetProps<RecordType extends AnyObject> {
   defaultValue?: RecordType[];
   value?: RecordType[];
   onChange?: (value: RecordType[]) => void;
+  /**
+   * 行内数据变化时触发，可用于按行调用保存接口。
+   *
+   * 注意：输入类组件每次输入都会触发，若需要停止输入后再请求接口，请在回调内自行防抖。
+   *
+   * @param record 变化后的行数据
+   * @param prevRecord 变化前的行数据
+   * @param index 当前行索引
+   */
+  onRowChange?: (record: RecordType, prevRecord: RecordType, index: number) => void;
+  /**
+   * 删除行时触发
+   *
+   * @param record 被删除的行数据
+   * @param index 被删除时的行索引
+   */
+  onRowDelete?: (record: RecordType, index: number) => void;
+  /**
+   * 新增行时触发
+   *
+   * @param record 新增的行数据
+   * @param index 新增行的索引
+   */
+  onRowInsert?: (record: RecordType, index: number) => void;
   size?: TableProps['size'];
   className?: string;
   style?: React.CSSProperties;
@@ -123,6 +147,9 @@ function InternalSheet<RecordType extends AnyObject>(
     operatorColumn,
     validateTooltip,
     prefixCls: cusPrefixCls,
+    onRowChange,
+    onRowInsert,
+    onRowDelete,
   } = props;
 
   const isControlled = _value !== undefined;
@@ -155,6 +182,9 @@ function InternalSheet<RecordType extends AnyObject>(
     rowKey,
     createNewKey,
     change,
+    onRowChange,
+    onRowInsert,
+    onRowDelete,
   });
 
   const [cellClickCount, setCellClickCount] = useState<[number, number, number]>([-1, -1, 1]);
