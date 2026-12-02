@@ -35,9 +35,6 @@ export async function validateData<RecordType extends AnyObject = AnyObject>(
   for (let rowIndex = 0; rowIndex < newValue.length; rowIndex++) {
     const row = newValue[rowIndex];
     for (const [k, v] of Object.entries(descriptor)) {
-      if (!row.hasOwnProperty(k)) {
-        continue;
-      }
       try {
         await new Schema({ [k]: v.rule }).validate(row, { suppressWarning: true, suppressValidatorError: true });
       } catch (error: any) {

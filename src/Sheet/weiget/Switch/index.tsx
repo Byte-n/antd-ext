@@ -5,14 +5,19 @@ import { extractInnerLayoutClasses } from '@byte.n/antd-ext/Sheet/utils/extractI
 
 export interface SwitchProps
   extends DataCellComponentProps<boolean>,
-    Omit<AntdSwitchProps, keyof DataCellComponentProps> {}
+    Omit<AntdSwitchProps, 'checked' | 'defaultChecked' | keyof DataCellComponentProps> {}
 
 export default function Switch(props: SwitchProps) {
-  const { className } = props;
+  const { className, value, onChange, ...rest } = props;
   const [wrapper, inner] = extractInnerLayoutClasses(className);
   return (
     <span className={wrapper}>
-      <AntdSwitch {...props} className={inner} />
+      <AntdSwitch
+        {...rest}
+        checked={Boolean(value)}
+        onChange={(checked) => onChange?.(checked)}
+        className={inner}
+      />
     </span>
   );
 }

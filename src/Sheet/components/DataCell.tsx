@@ -23,7 +23,12 @@ export interface DataCellProps<RecordType extends AnyObject = AnyObject> {
 
 export interface DataCellComponentProps<T = any> {
   value?: T;
-  onChange?: (value: T) => void;
+  /**
+   * 单元格值变化回调
+   *
+   * 清空单元格时以 undefined 回调
+   */
+  onChange?(value: T | undefined): void;
   className?: string;
 }
 

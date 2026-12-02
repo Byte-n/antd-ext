@@ -139,12 +139,13 @@ function InternalSheet<RecordType extends AnyObject>(
     }),
   );
 
-  useMount(() => void (isControlled && validateDataMemoized(value)));
+  // 校验错误已写入 cellStatus，需要时通过 SheetRef.validate() 获取详细信息
+  useMount(() => void (isControlled && validateDataMemoized(value).catch(() => {})));
 
   const change = useMemoizedFn((newValue: RecordType[]) => {
     if (!isControlled) setInternalValue(newValue);
     onChange?.(newValue);
-    validateDataMemoized(newValue);
+    validateDataMemoized(newValue).catch(() => {});
   });
 
   const { updateCellByKey, updateCell, insertRow, deleteRow } = useUpdates({
@@ -233,13 +234,11 @@ function InternalSheet<RecordType extends AnyObject>(
             return {
               className: cns,
               onClick: (e) => {
-                const newCellClickCount: typeof cellClickCount = [columnIndex, rowIndex, edited ? clickCount + 1 : 1];
-
-                if (edited) {
-                  const target = e.target as HTMLInputElement;
-                  if (newCellClickCount[2] === 2 && typeof target.selectionStart === 'number') {
-                    target.selectionStart = target.selectionEnd;
-                  }
+                // e.detail 为原生点击计数，值为 2 表示本次是双击手势的第二次点击。
+                // 双击进入编辑时，浏览器会选中光标附近的单词，这里将选区折叠为光标，避免误选中文本。
+                const target = e.target as HTMLInputElement;
+                if (e.detail === 2 && typeof target.selectionStart === 'number') {
+                  target.selectionStart = target.selectionEnd;
                 }
               },
               onMouseDown: () => {

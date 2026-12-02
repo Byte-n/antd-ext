@@ -21,7 +21,7 @@ function CellCheckBoxGroup<T>(props: CellCheckBoxGroupProps<T>) {
     <div className={wrapper}>
       <AntdCheckbox.Group<T>
         {...restProps}
-        value={value}
+        value={value ?? []}
         onChange={onGroupChange}
         className={inner}
       />
@@ -39,7 +39,7 @@ function CellCheckBoxGroup<T>(props: CellCheckBoxGroupProps<T>) {
 function CellCheck(props: CheckBoxProps<boolean>) {
   const { value, onChange, ...restProps } = props;
   const onChecked = useCallback((e: CheckboxChangeEvent) => onChange?.(e.target.checked), [onChange]);
-  return <AntdCheckbox {...restProps} checked={value} onChange={onChecked} />;
+  return <AntdCheckbox {...restProps} checked={Boolean(value)} onChange={onChecked} />;
 }
 
 (CellCheck as CellCheckBoxType).Group = CellCheckBoxGroup;

@@ -22,21 +22,23 @@ function CellRadioGroup<T>(props: RadioGroupProps<T>) {
 /**
  * Sheet表格中的单选框单元格组件
  *
+ * 单组件按 boolean 值处理：checked 由 value 驱动，选中时回写 true
+ *
  * @example
  * // 普通单选框模式
  * <CellRadio />
  */
-function Radio<T>(props: RadioProps<T>) {
+function Radio(props: RadioProps<boolean>) {
   const { value, onChange, ...restProps } = props;
 
   const onChecked = useCallback(
     (e: RadioChangeEvent) => {
-      onChange?.(e.target.value);
+      onChange?.(e.target.checked);
     },
     [onChange],
   );
 
-  return <AntdRadio {...restProps} value={value} onChange={onChecked} />;
+  return <AntdRadio {...restProps} checked={Boolean(value)} onChange={onChecked} />;
 }
 
 (Radio as RadioType).Group = CellRadioGroup;
