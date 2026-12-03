@@ -19,12 +19,14 @@ const CustomOperatorColDemo = () => {
     {
       title: '产品名称',
       dataIndex: 'name',
+      editable: true,
       width: 200,
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
     },
     {
       title: '价格',
       dataIndex: 'price',
+      editable: true,
       width: 150,
       render: ({ value, onChange }) => <Sheet.InputNumber<number> value={value} onChange={onChange} />,
     },

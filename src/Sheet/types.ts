@@ -22,12 +22,21 @@ export interface SheetDataCellProps<Value = any> {
 }
 
 /**
- * 单元格上下文：行数据、行索引与选中/校验状态。
+ * 单元格可编辑性：布尔值表示整列，函数按行返回。
+ */
+export type SheetCellEditable<RecordType extends AnyObject = AnyObject> =
+  | boolean
+  | ((record: RecordType, rowIndex: number) => boolean);
+
+/**
+ * 单元格上下文：行数据、行索引与选中/校验/可编辑状态。
  */
 export interface SheetCellContextValue<RecordType extends AnyObject = AnyObject> {
   record: RecordType;
   rowIndex: number;
   active: boolean;
+  /** 当前单元格是否允许编辑；不可编辑时不进入激活态 */
+  editable: boolean;
   /** 仅 Sheet 的校验错误，保存状态由调用方自行持有 */
   error?: string;
 }
@@ -68,6 +77,8 @@ export interface DataColumnType<RecordType extends AnyObject, K extends keyof Re
   type?: 'data';
   key?: string;
   dataIndex: K;
+  /** 是否允许编辑；默认 false，仅在有 render 时生效。函数按行求值，不可编辑的行不进入激活态，也不显示悬停提示。 */
+  editable?: SheetCellEditable<RecordType>;
   render?: (args: SheetDataCellRenderArgs<RecordType, RecordType[K]>) => React.ReactNode;
   generateRowValue?: (opts: GenerateRowValueOptions<RecordType>, value: RecordType[]) => RecordType[K] | undefined;
   rule?: Rule;

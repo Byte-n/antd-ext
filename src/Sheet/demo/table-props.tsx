@@ -31,12 +31,14 @@ const TablePropsDemo = () => {
     {
       title: '名称',
       dataIndex: 'name',
+      editable: true,
       width: 180,
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
     },
     {
       title: '金额',
       dataIndex: 'amount',
+      editable: true,
       width: 120,
       render: ({ value, onChange }) => <Sheet.InputNumber value={value} onChange={onChange} />,
     },

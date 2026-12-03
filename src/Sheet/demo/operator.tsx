@@ -18,12 +18,14 @@ const OperatorDemo = () => {
     {
       title: '姓名',
       dataIndex: 'name',
+      editable: true,
       width: 150,
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
     },
     {
       title: '邮箱',
       dataIndex: 'email',
+      editable: true,
       width: 200,
       rule: { type: 'email', message: '请输入正确的邮箱格式' },
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,

@@ -16,6 +16,7 @@ const DefaultValueDemo = () => {
     {
       title: '产品',
       dataIndex: 'product',
+      editable: true,
       width: 150,
       // 新增行时，复制上一行的产品名
       generateRowValue: (opts) => opts.prevValue?.product || '',
@@ -24,6 +25,7 @@ const DefaultValueDemo = () => {
     {
       title: '数量',
       dataIndex: 'quantity',
+      editable: true,
       width: 100,
       // 新增行时，数量默认为1
       generateRowValue: () => 1,
@@ -32,6 +34,7 @@ const DefaultValueDemo = () => {
     {
       title: '单价',
       dataIndex: 'price',
+      editable: true,
       width: 100,
       // 新增行时，复制上一行的单价
       generateRowValue: (opts) => opts.prevValue?.price || 0,

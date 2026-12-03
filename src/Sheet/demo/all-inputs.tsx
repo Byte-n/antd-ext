@@ -132,11 +132,13 @@ const AllInputsDemo = () => {
     {
       title: '只读',
       dataIndex: 'input',
+      editable: true,
       width: 200,
     },
     cell(Sheet.Input, {
       title: 'Input 输入框',
       dataIndex: 'input',
+      editable: true,
       width: 200,
       componentProps: {
         placeholder: '请输入',
@@ -145,6 +147,7 @@ const AllInputsDemo = () => {
     cell(Sheet.InputNumber<number>, {
       title: 'InputNumber 数字输入框',
       dataIndex: 'inputNumber',
+      editable: true,
       width: 200,
       componentProps: {
         min: 0,
@@ -155,6 +158,7 @@ const AllInputsDemo = () => {
     cell(Sheet.AutoComplete, {
       title: 'AutoComplete 自动完成',
       dataIndex: 'autoComplete',
+      editable: true,
       width: 200,
       componentProps: {
         options: [{ value: '张三' }, { value: '李四' }, { value: '王五' }],
@@ -164,6 +168,7 @@ const AllInputsDemo = () => {
     cell(Sheet.Mentions, {
       title: 'Mentions 提及',
       dataIndex: 'mentions',
+      editable: true,
       width: 200,
       componentProps: {
         options: [
@@ -180,6 +185,7 @@ const AllInputsDemo = () => {
     cell(Sheet.Select<string>, {
       title: 'Select 选择器',
       dataIndex: 'select',
+      editable: true,
       width: 200,
       componentProps: {
         options: [
@@ -193,6 +199,7 @@ const AllInputsDemo = () => {
     cell(Sheet.Cascader, {
       title: 'Cascader 级联选择',
       dataIndex: 'cascader',
+      editable: true,
       width: 250,
       componentProps: {
         options: [
@@ -231,6 +238,7 @@ const AllInputsDemo = () => {
     cell(Sheet.TreeSelect<string>, {
       title: 'TreeSelect 树选择',
       dataIndex: 'treeSelect',
+      editable: true,
       width: 200,
       componentProps: {
         treeData: [
@@ -261,6 +269,7 @@ const AllInputsDemo = () => {
     cell(Sheet.DatePicker, {
       title: 'DatePicker 日期选择框',
       dataIndex: 'datePicker',
+      editable: true,
       width: 250,
       componentProps: {
         placeholder: '请选择日期',
@@ -269,6 +278,7 @@ const AllInputsDemo = () => {
     cell(Sheet.TimePicker, {
       title: 'TimePicker 时间选择框',
       dataIndex: 'timePicker',
+      editable: true,
       width: 250,
       componentProps: {
         placeholder: '请选择时间',
@@ -281,18 +291,21 @@ const AllInputsDemo = () => {
     cell(Sheet.CheckBox, {
       title: 'Checkbox 多选框',
       dataIndex: 'checkbox',
+      editable: true,
       width: 150,
       align: 'center',
     }),
     cell(Sheet.Switch, {
       title: 'Switch 开关',
       dataIndex: 'switch',
+      editable: true,
       width: 150,
       align: ['center', 'center'],
     }),
     cell(Sheet.Rate, {
       title: 'Rate 评分',
       dataIndex: 'rate',
+      editable: true,
       width: 200,
       align: 'center',
     }),
@@ -303,6 +316,7 @@ const AllInputsDemo = () => {
     cell(Sheet.CheckBox.Group<string>, {
       title: 'Checkbox.Group 多选组',
       dataIndex: 'checkboxGroup',
+      editable: true,
       width: 300,
       componentProps: {
         options: [
@@ -315,6 +329,7 @@ const AllInputsDemo = () => {
     cell(Sheet.Radio.Group<string>, {
       title: 'Radio.Group 单选组',
       dataIndex: 'radioGroup',
+      editable: true,
       width: 200,
       align: 'center',
       componentProps: {
@@ -327,6 +342,7 @@ const AllInputsDemo = () => {
     cell(Sheet.Radio.Group<string>, {
       title: 'Radio.Group 按钮样式',
       dataIndex: 'radio',
+      editable: true,
       width: 250,
       componentProps: {
         optionType: 'button',
@@ -345,6 +361,7 @@ const AllInputsDemo = () => {
     cell(Sheet.ColorPicker, {
       title: 'ColorPicker 颜色选择器',
       dataIndex: 'colorPicker',
+      editable: true,
       width: 250,
       componentProps: {
         showText: true,
@@ -353,6 +370,7 @@ const AllInputsDemo = () => {
     cell(Sheet.Slider<number>, {
       title: 'Slider 滑动输入条',
       dataIndex: 'slider',
+      editable: true,
       width: 250,
       componentProps: {
         min: 0,

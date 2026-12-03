@@ -18,6 +18,7 @@ const CustomCellDemo = () => {
     {
       title: '任务名称',
       dataIndex: 'name',
+      editable: true,
       width: 200,
       rule: { required: true, message: '请输入任务名称' },
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
@@ -25,6 +26,7 @@ const CustomCellDemo = () => {
     {
       title: '已完成',
       dataIndex: 'completed',
+      editable: true,
       width: 80,
       align: 'center',
       render: ({ value, onChange }) => <Sheet.CheckBox value={value} onChange={onChange} />,
@@ -32,6 +34,7 @@ const CustomCellDemo = () => {
     {
       title: '类别',
       dataIndex: 'category',
+      editable: true,
       width: 150,
       render: ({ value, onChange }) => (
         <Sheet.Select<string>

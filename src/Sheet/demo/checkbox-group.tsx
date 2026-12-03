@@ -18,12 +18,14 @@ const CheckboxGroupDemo = () => {
     {
       title: '角色',
       dataIndex: 'role',
+      editable: true,
       width: 120,
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
     },
     {
       title: '权限',
       dataIndex: 'permissions',
+      editable: true,
       width: 300,
       render: ({ value, onChange }) => (
         <Sheet.CheckBox.Group<string>
@@ -41,6 +43,7 @@ const CheckboxGroupDemo = () => {
     {
       title: '标签',
       dataIndex: 'tags',
+      editable: true,
       width: 250,
       render: ({ value, onChange }) => (
         <Sheet.CheckBox.Group<string>

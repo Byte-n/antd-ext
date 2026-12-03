@@ -32,12 +32,14 @@ const ComplexCellDemo = () => {
     {
       title: '名称',
       dataIndex: 'name',
+      editable: true,
       width: 180,
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
     },
     {
       title: '部门',
       dataIndex: 'department',
+      editable: true,
       width: 140,
       render: ({ value, onChange }) => (
         <Sheet.Select<Department> value={value} onChange={onChange} options={DEPARTMENT_OPTIONS} />
@@ -46,6 +48,7 @@ const ComplexCellDemo = () => {
     {
       title: '负责人',
       dataIndex: 'owner',
+      editable: true,
       width: 200,
       render: ({ value, onChange, record }) => (
         <Sheet.Select<string>

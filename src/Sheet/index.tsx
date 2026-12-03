@@ -40,6 +40,7 @@ interface CellFrameProps<RecordType extends AnyObject> {
   record: RecordType;
   rowIndex: number;
   active: boolean;
+  editable: boolean;
   error?: string;
   align?: Align | [Align, Align];
   validateTooltip?: boolean | Omit<TooltipProps, 'open' | 'title'>;
@@ -59,6 +60,7 @@ function CellFrame<RecordType extends AnyObject>({
   record,
   rowIndex,
   active,
+  editable,
   error,
   align,
   validateTooltip,
@@ -68,6 +70,7 @@ function CellFrame<RecordType extends AnyObject>({
   const content = (
     <div
       className={classNames(`${prefixCls}-cell-content`, {
+        [`${prefixCls}-cell-content-editable`]: editable,
         [`${prefixCls}-cell-content-active`]: active,
         [`${prefixCls}-cell-content-error`]: Boolean(error),
         [`${prefixCls}-cell-align-x-${aligns[0]}`]: true,
@@ -91,8 +94,8 @@ function CellFrame<RecordType extends AnyObject>({
       content
     );
   const contextValue = useMemo<SheetCellContextValue<RecordType>>(
-    () => ({ record, rowIndex, active, error }),
-    [record, rowIndex, active, error],
+    () => ({ record, rowIndex, active, editable, error }),
+    [record, rowIndex, active, editable, error],
   );
   return <SheetCellContext.Provider value={contextValue}>{wrappedContent}</SheetCellContext.Provider>;
 }
@@ -199,6 +202,14 @@ function InternalSheet<RecordType extends AnyObject>(
       const dataColumn = isData ? (column as DataColumnType<RecordType, keyof RecordType>) : undefined;
       const dataIndex = dataColumn ? dataColumn.dataIndex : rowKey;
       const key = column.key ?? (dataColumn ? String(dataIndex) : undefined);
+      const resolveEditable = (record: RecordType, index: number): boolean => {
+        // 没有 render 时用 Sheet.Text 只读展示，不参与编辑。
+        if (!dataColumn?.render) {
+          return false;
+        }
+        const { editable } = dataColumn;
+        return typeof editable === 'function' ? editable(record, index) : editable ?? false;
+      };
 
       return {
         title: column.title,
@@ -218,10 +229,15 @@ function InternalSheet<RecordType extends AnyObject>(
           }
           const index = getRowIndex(record, rowIndex);
           if (isData) {
+            const editable = resolveEditable(record, index);
             return {
               className: classNames(`${prefixCls}-cell`, `${prefixCls}-cell-data`),
-              onMouseDown: () => setActiveCell({ columnIndex, rowIndex: index }),
-              onFocusCapture: () => setActiveCell({ columnIndex, rowIndex: index }),
+              ...(editable
+                ? {
+                    onMouseDown: () => setActiveCell({ columnIndex, rowIndex: index }),
+                    onFocusCapture: () => setActiveCell({ columnIndex, rowIndex: index }),
+                  }
+                : {}),
             };
           }
           return {
@@ -235,11 +251,13 @@ function InternalSheet<RecordType extends AnyObject>(
           const index = getRowIndex(record, rowIndex);
           if (dataColumn) {
             const error = cellStatus[columnIndex]?.[index];
-            const active = activeCell?.columnIndex === columnIndex && activeCell.rowIndex === index;
+            const editable = resolveEditable(record, index);
+            const active = editable && activeCell?.columnIndex === columnIndex && activeCell.rowIndex === index;
             const args: SheetDataCellRenderArgs<RecordType, RecordType[keyof RecordType]> = {
               record,
               rowIndex: index,
               active,
+              editable,
               error,
               value: record[dataColumn.dataIndex],
               onChange: (nextValue) => updateCellByKey(index, dataColumn.dataIndex, nextValue),
@@ -255,6 +273,7 @@ function InternalSheet<RecordType extends AnyObject>(
                 record={record}
                 rowIndex={index}
                 active={active}
+                editable={editable}
                 error={error}
                 align={column.align}
                 validateTooltip={validateTooltip}
@@ -273,7 +292,14 @@ function InternalSheet<RecordType extends AnyObject>(
               }) ?? <OperatorColumn index={index} insertRow={insertRow} deleteRow={deleteRow} />;
 
           return (
-            <CellFrame prefixCls={prefixCls} record={record} rowIndex={index} active={false} align={column.align}>
+            <CellFrame
+              prefixCls={prefixCls}
+              record={record}
+              rowIndex={index}
+              active={false}
+              editable={false}
+              align={column.align}
+            >
               {content}
             </CellFrame>
           );

@@ -21,6 +21,7 @@ const ValidationDemo = () => {
     {
       title: '姓名',
       dataIndex: 'name',
+      editable: true,
       width: 120,
       rule: {
         required: true,
@@ -33,6 +34,7 @@ const ValidationDemo = () => {
     {
       title: '年龄',
       dataIndex: 'age',
+      editable: true,
       width: 100,
       rule: {
         required: true,
@@ -48,6 +50,7 @@ const ValidationDemo = () => {
     {
       title: '邮箱',
       dataIndex: 'email',
+      editable: true,
       width: 200,
       rule: {
         required: true,
@@ -59,6 +62,7 @@ const ValidationDemo = () => {
     {
       title: '薪资',
       dataIndex: 'salary',
+      editable: true,
       width: 120,
       rule: {
         required: true,

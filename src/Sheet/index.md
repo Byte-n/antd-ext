@@ -29,7 +29,7 @@ Sheet 是受控可编辑表格：
 1. **Frame / Content 分离**：`td` 只提供单元格边界，`.ant-sheet-cell-content` 统一承担 padding、对齐和状态；组件只渲染内容。
 2. **受控数据列**：数据列是 `value` / `onChange` 的受控组件，Sheet 负责更新行数据、校验并触发 `onRowChange`。
 3. **列类型**：`data`（可编辑值）、`render`（只读展示/动作）、`operator`（操作列）。
-4. **单元格上下文**：数据列的 `render` 直接接收 `record`、`rowIndex`、`active`、校验 `error`；深层组件也可以用 `useSheetCell`。
+4. **单元格上下文**：数据列的 `render` 直接接收 `record`、`rowIndex`、`active`、`editable`、校验 `error`；深层组件也可以用 `useSheetCell`。
 5. **Sheet.\* 控件**：`Sheet.Input` / `Sheet.Select` / `Sheet.DatePicker` 等默认 borderless、100% 宽，统一单元格内的控件外观。
 6. **单一保存路径**：单元格 `onChange` → Sheet 更新行 → `onRowChange` → 调用方保存。
 
@@ -147,6 +147,7 @@ Sheet 将未占用的 `TableProps` 透传给底层 Table，例如 `scroll`、`pa
   type?: 'data';
   key?: string;
   dataIndex: keyof RecordType;
+  editable?: boolean | ((record: RecordType, rowIndex: number) => boolean);
   render?: (args: SheetDataCellRenderArgs<RecordType, Value>) => ReactNode;
   rule?: Rule;
   generateRowValue?: (opts, value) => Value;
@@ -167,11 +168,14 @@ interface SheetDataCellRenderArgs<RecordType, Value> {
   record: RecordType;
   rowIndex: number;
   active: boolean;
+  editable: boolean;
   error?: string; // 仅 Sheet 校验错误
 }
 ```
 
-- 不传 `render` 时默认使用 `Sheet.Text` 只读展示；
+- `editable` 默认 `false`，且只对传了 `render` 的数据列生效；传函数时按行求值。不可编辑的行点击不进入激活态，也不显示悬停提示，`render` 应据此禁用控件（如 `disabled={!editable}`）。
+- 可编辑单元格悬停时显示弱化的激活描边，作为“可编辑”提示。
+- 不传 `render` 时默认使用 `Sheet.Text` 只读展示，此时单元格始终不可编辑；
 - `render` 内不能使用 hooks；需要状态/副作用时返回一个组件；
 - 嵌套字段请先映射为扁平编辑行，Sheet 不内置路径语法。
 
@@ -217,8 +221,9 @@ interface SheetDataCellRenderArgs<RecordType, Value> {
 ```tsx | pure
 {
   dataIndex: 'name',
-  render: ({ value, onChange, record, active, error }) => (
-    <Sheet.Input value={value} onChange={onChange} />
+  editable: (record) => record.status !== 'locked',
+  render: ({ value, onChange, editable }) => (
+    <Sheet.Input value={value} onChange={onChange} disabled={!editable} />
   ),
 }
 ```
@@ -231,7 +236,7 @@ interface SheetDataCellRenderArgs<RecordType, Value> {
 ### 单元格上下文
 
 ```ts
-const { record, rowIndex, active, error } = useSheetCell<RecordType>();
+const { record, rowIndex, active, editable, error } = useSheetCell<RecordType>();
 ```
 
 | 字段     | 说明                            |
@@ -239,6 +244,7 @@ const { record, rowIndex, active, error } = useSheetCell<RecordType>();
 | record   | 当前行完整数据                  |
 | rowIndex | 当前行在完整 `value` 中的索引   |
 | active   | 当前单元格是否处于选中/编辑状态 |
+| editable | 当前行该列是否允许编辑          |
 | error    | Sheet 校验错误                  |
 
 `useSheetCell` 用于 `render` 返回的深层组件；顶层 `render` 参数已经包含这些字段。

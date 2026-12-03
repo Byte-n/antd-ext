@@ -17,12 +17,14 @@ const EmptyStateDemo = () => {
     {
       title: '待办事项',
       dataIndex: 'title',
+      editable: true,
       width: 300,
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
     },
     {
       title: '完成',
       dataIndex: 'done',
+      editable: true,
       width: 80,
       align: 'center',
       render: ({ value, onChange }) => <Sheet.CheckBox value={value} onChange={onChange} />,

@@ -16,6 +16,7 @@ const FormDemo = () => {
     {
       title: '姓名',
       dataIndex: 'name',
+      editable: true,
       width: 150,
       rule: { required: true, message: '请输入姓名' },
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
@@ -23,6 +24,7 @@ const FormDemo = () => {
     {
       title: '年龄',
       dataIndex: 'age',
+      editable: true,
       width: 100,
       rule: { required: true, type: 'number', min: 1, max: 150, message: '年龄必须在1-150之间' },
       render: ({ value, onChange }) => (
@@ -32,6 +34,7 @@ const FormDemo = () => {
     {
       title: '邮箱',
       dataIndex: 'email',
+      editable: true,
       width: 200,
       rule: { required: true, type: 'email', message: '请输入正确的邮箱格式' },
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,

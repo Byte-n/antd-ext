@@ -20,6 +20,7 @@ const SizeAlignDemo = () => {
     {
       title: '商品名称',
       dataIndex: 'name',
+      editable: true,
       width: 200,
       align: 'start',
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
@@ -27,6 +28,7 @@ const SizeAlignDemo = () => {
     {
       title: '价格',
       dataIndex: 'price',
+      editable: true,
       width: 150,
       align: 'end',
       render: ({ value, onChange }) => (
@@ -42,6 +44,7 @@ const SizeAlignDemo = () => {
     {
       title: '库存',
       dataIndex: 'stock',
+      editable: true,
       width: 120,
       align: 'center',
       render: ({ value, onChange }) => <Sheet.InputNumber<number> value={value} onChange={onChange} min={0} />,

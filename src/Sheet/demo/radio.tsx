@@ -18,12 +18,14 @@ const RadioDemo = () => {
     {
       title: '问题',
       dataIndex: 'question',
+      editable: true,
       width: 250,
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
     },
     {
       title: '回答',
       dataIndex: 'answer',
+      editable: true,
       width: 150,
       align: 'center',
       render: ({ value, onChange }) => (
@@ -40,6 +42,7 @@ const RadioDemo = () => {
     {
       title: '优先级',
       dataIndex: 'priority',
+      editable: true,
       width: 200,
       align: 'center',
       render: ({ value, onChange }) => (

@@ -23,6 +23,7 @@ const BasicDemo = () => {
     {
       title: '姓名',
       dataIndex: 'name',
+      editable: true,
       width: 200,
       rule: { required: true, message: '请输入姓名' },
       render: ({ value, onChange }) => <Sheet.Input value={value} onChange={onChange} />,
@@ -30,6 +31,7 @@ const BasicDemo = () => {
     {
       title: '年龄',
       dataIndex: 'age',
+      editable: true,
       width: 150,
       render: ({ value, onChange }) => <Sheet.InputNumber value={value} onChange={onChange} min={0} max={120} />,
     },
